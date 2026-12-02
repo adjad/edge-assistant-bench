@@ -3,6 +3,7 @@
     python -m edat.quality run --model Gemma-Wisp --role baseline --base-url http://127.0.0.1:<port> [--thinking]
     python -m edat.quality run --cloud anthropic/claude-haiku-5.5 --provider <pinned provider> --seedless
     python -m edat.quality run ... --writing      # the Writing family (spec 9)
+    python -m edat.quality run ... --set compact [--trials 1]   # Edge Assistant Bench's compact core
     python -m edat.quality headline <run dir> [<run dir> ...] [--pref prefs.json --judge-validated]
         [--writing-pref wprefs.json --writing-judge-validated]
 
@@ -68,6 +69,10 @@ def main(argv=None) -> int:
     r.add_argument("--store", default=None)
     r.add_argument("--limit", type=int, default=None)
     r.add_argument("--writing", action="store_true", help="run the Writing family (spec 9) instead of the text families")
+    r.add_argument("--set", default="full", choices=["full", "compact"],
+                   help="compact: the compact core's summarizing and reading tasks (edat/quality/compact.py), "
+                        "primary rendering, unfenced")
+    r.add_argument("--trials", type=int, default=None, help="run the first N trials (default all three)")
     h = sub.add_parser("headline", help="headline scores and differences from run directories")
     h.add_argument("runs", nargs="+")
     h.add_argument("--pref", default=None, help="JSON {model_id: pref_judge_style_ctrl}")
@@ -90,13 +95,21 @@ def main(argv=None) -> int:
                       context_window=a.context_window, weights_sha256=a.weights_sha256,
                       weights_fingerprint=a.weights_fingerprint, upstream_provider=a.provider,
                       device=None if a.cloud else _device(a))
+        if a.writing and a.set == "compact":
+            sys.exit("--set compact covers the text families, not --writing")
         if a.writing:
             sink = run_writing(client, entry, load_writing(a.split), split=a.split, board_version=a.board_version,
                                harness_commit=a.harness_commit, limit=a.limit)
         else:
             fams = load_heldout() if a.split == "heldout" else load_dev()
-            sink = run_quality(client, entry, fams, split=a.split, board_version=a.board_version,
-                               harness_commit=a.harness_commit, limit=a.limit)
+            if a.set == "compact":
+                from edat.quality import compact
+                sink = run_quality(client, entry, fams, split=a.split, board_version=a.board_version,
+                                   harness_commit=a.harness_commit, limit=a.limit, task_ids=compact.task_ids(fams),
+                                   families=("source", "numeric"), robust=False, fenced=False, trials=a.trials)
+            else:
+                sink = run_quality(client, entry, fams, split=a.split, board_version=a.board_version,
+                                   harness_commit=a.harness_commit, limit=a.limit, trials=a.trials)
         sink.store = Path(a.store) if a.store else R.default_store(a.split)
         print(sink.write())
         return 0

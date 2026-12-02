@@ -367,14 +367,19 @@ def writing_vote_items(sink_or_records, cases: list[dict], raw: dict | None = No
 def run_quality(client, entry: Entry, fams: dict[str, list[dict]], *, split: str, board_version: str,
                 harness_commit: str, run_id: str | None = None, sink: R.QualityRunSink | None = None,
                 families: Iterable[str] = ("source", "numeric", "schema", "noisy"), robust: bool = True,
-                fenced: bool = True, limit: int | None = None) -> R.QualityRunSink:
-    """Run every task of the given case families for one entry, 3 trials each."""
+                fenced: bool = True, limit: int | None = None, task_ids: set[str] | None = None,
+                trials: int | None = None) -> R.QualityRunSink:
+    """Run every task of the given case families for one entry, 3 trials each.
+
+    `task_ids` keeps only those tasks (the compact set, `edat.quality.compact`); `trials` runs the first
+    N trials (seeds) instead of all three."""
     if entry.kind == "cloud_reference" and split != "dev":
         raise HostedSplitError("cloud references run on the development split only")
     run_id = run_id or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H-%M-%SZ") + "-" + secrets.token_hex(2)
     sink = sink or R.QualityRunSink(run_id=run_id, split=split)
     rec_entry = entry.as_record_entry()
-    trials = range(1, (3 if entry.seedless else len(entry.seeds)) + 1)
+    n_trials = 3 if entry.seedless else len(entry.seeds)
+    trials = range(1, (min(trials, n_trials) if trials else n_trials) + 1)
     by_task = {}
     for fam in ("source", "numeric", "schema"):
         for c in fams.get(fam, []):
@@ -390,6 +395,8 @@ def run_quality(client, entry: Entry, fams: dict[str, list[dict]], *, split: str
             continue
         for c in fams.get(fam, []):
             for t in iter_tasks(c):
+                if task_ids is not None and t["task_id"] not in task_ids:
+                    continue
                 for rendering, condition in variants(c, robust=robust, fenced=fenced):
                     jobs.append((c, t, rendering, condition, None, None))
     if limit is not None:
