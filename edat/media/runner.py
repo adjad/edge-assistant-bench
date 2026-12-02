@@ -263,6 +263,7 @@ def run_vision(client, items: Iterable[tuple[dict, bytes]], cfg: RunConfig, sink
                 pt, ct = _usage(result)
                 metrics = {"pass": s.passed, "score": s.score, "prompt_tokens": pt,
                            "completion_tokens": ct, "ttft_s": result.timing.ttft_s,
+                           "first_visible_token_s": getattr(result.timing, "first_visible_token_s", None),
                            "total_s": result.timing.total_s,
                            "image_tokens": (pt - no_image_prompt_tokens)
                            if (pt is not None and no_image_prompt_tokens is not None) else None}
@@ -320,7 +321,8 @@ def _image_case(client, cfg: RunConfig, sink, *, suite: str, case_id: str, facet
         pt, ct = _usage(result)
         metrics = {"pass": bool(s["passed"]), "score": 1.0 if s["passed"] else 0.0,
                    "prompt_tokens": pt, "completion_tokens": ct,
-                   "ttft_s": result.timing.ttft_s, "total_s": result.timing.total_s}
+                   "ttft_s": result.timing.ttft_s, "total_s": result.timing.total_s,
+                   "first_visible_token_s": getattr(result.timing, "first_visible_token_s", None)}
         for k in ("abs_error", "iou", "false_answer", "abstained", "proposed", "no_proposal_ok"):
             if s.get(k) is not None:
                 metrics[k] = s[k]

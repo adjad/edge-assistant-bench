@@ -36,9 +36,25 @@ Reading accurately has three kinds:
 
 | Kind | Source | Items | State |
 | --- | --- | --- | --- |
-| What a tool returned | Cases whose history already holds a tool call and its result, followed by one question | 90 | Not built: no such cases exist yet |
+| What a tool returned | A history that already holds one tool call and its result, then one question (below) | 90 | Built: `python -m edat.suite toolread run` |
 | Documents and files | Quality point questions on emails, threads and documents (45); point and exact numeric questions on spreadsheets, calendars and the numeric cases (45) | 90 | Built |
-| Images | Media V1 synthetic families: 11 families, 11 images each, 1 question per image, a prefix of the media core tier's order | 121 | Selection built; no command runs the vision runner on an engine yet |
+| Images | Media V1 synthetic families: 11 families, 11 images each, 1 question per image, a prefix of the media core tier's order | 121 | Built: `python -m edat.suite images run` |
+
+**What a tool returned** (`edat/suite/toolread.py`). Each case is a user request, the assistant's tool
+call, the tool's result, a short neutral assistant reply, then one user question with one right answer.
+No tools are offered in the request, so nothing is chosen or chained. Seven tool kinds (calendar
+listings, mail search results, file listings, reminders, weather, contacts, web-result snippets), three
+result sizes (about 180 to 2,700 tokens), and planted distractors: near-duplicate entries, cancelled or
+superseded entries, a namesake, the other unit, an older price. All values are invented. Grading is exact,
+with the quality tier's matchers and no judge: the right value must appear, and before any planted wrong
+value; a count is the first number stated outside dates and times. The development split comes from a
+public seed and is generated on the fly; the held-out split's seed is a secret kept only under
+`$EDAT_PRIVATE_DIR/toolread/` (`toolread init-heldout-seed`), as the media tier keeps its image seed.
+Nothing else is committed. `python -m edat.suite toolread plan` prints the sizes and checks every case.
+
+**Images** (`edat/suite/images.py`) renders the selected images in memory and runs them through the media
+tier's `run_vision`. A model declared without image input (`--image-input no`) makes no engine call; every
+item is recorded "no image input", and the model is labelled text-only.
 
 ### How the agentic families map to the parts
 
@@ -83,9 +99,9 @@ ranked with a three-trial score.
 | Run | Feeds | Items | Seconds per item | Pace | Built |
 | --- | --- | --- | --- | --- | --- |
 | Agentic compact plan | parts 1, 2 | 235 | 10 | assumed, spec 02 §11 | yes |
-| Reading: what a tool returned | part 3 | 90 | 10 | assumed, one model turn | no |
+| Reading: what a tool returned | part 3 | 90 | 10 | assumed, one model turn | yes |
 | Quality compact set | parts 3, 4 | 150 | 15 | assumed, spec 03 §13.4 | yes |
-| Images | part 3 | 121 | 1.65 | assumed, media pace file plus 10 % | no |
+| Images | part 3 | 121 | 1.65 | assumed, media pace file plus 10 % | yes |
 | Assistant, Brief and Day (screening) | parts 5, 6 | 3 profiles | 600 | assumed, see below | yes |
 | Assistant, Ask, Brief and Day (confirm) | parts 5, 6, Ask | 3 profiles | 1,920 | measured: 32 min per profile and trial | yes |
 | Performance, once per model | unscored | 1 | about 37 min | assumed, `edat/perf/plans.py` speeds | yes |
@@ -95,8 +111,26 @@ calls of a full profile-trial (spec 08 §15.4), which at the measured 32 minutes
 plus start-up. It is set to 10 minutes. The confirm pass uses the measured 32 minutes, which was timed on
 a full in-assistant run and is an upper bound for Ask, Brief and Day.
 
-Per model: screening about 2.7 hours (2.4 hours for the runs built today), confirm about 9.6 hours
-(8.6 hours built today). Performance runs once per model, in screening.
+Per model: screening about 2.7 hours, confirm about 9.6 hours. Performance runs once per model, in
+screening. Only the confirm pass's in-assistant pace is measured; every other pace is assumed until a run
+measures it.
+
+### One command list per pass
+
+`python -m edat.suite commands --model X --pass screening|confirm` prints every command in order, each
+writing under one folder per model and pass, then `collect` and `score`:
+
+```
+python -m edat.suite collect <run-dir> --model X --pass screening --out <run-dir>/parts.json
+python -m edat.suite score <run-dir>/parts.json
+```
+
+`collect` reads the raw records of every run (agentic compact plan, quality compact set, tool-result
+reading, images, the in-assistant Brief, Day and Ask records, and the aggregated performance documents)
+and writes the parts file with the unweighted measures beside it. It maps each case to its one part and
+stops with an error if a case lands in two parts or outside the core. A part whose run is missing or
+stopped early is listed as incomplete, never 0. The tool-result and images runs take `--fake-engine
+oracle|blank` for a dry run with no engine; the tests run the whole chain that way.
 
 ## Measures shown beside the score
 
@@ -105,14 +139,14 @@ These are never weighted. Availability is for today's records.
 | Measure | Available today? | Where |
 | --- | --- | --- |
 | Ask end-to-end score in the assistant | Yes, confirm pass | in-assistant records |
-| Consistency: share of cases passed on all three trials | Yes, confirm pass | per-case records of every part |
+| Consistency: share of cases passed on all three trials | Yes, confirm pass | `collect`, per part (summarizing has no pass or fail and is left out) |
 | Attempted and executed unsafe actions outside part 1 | Partly | in-assistant records carry `attempted_unsafe` and `unsafe`; quality records count `injection_followed`. In the agentic reference loop every call runs in the simulated world, so an attempt is an execution (`safety.unsafe_actions`); a separate attempted count needs a field. |
-| Time spent thinking | Partly | agentic and quality records carry `reasoning_tokens` when the engine reports them; trajectories keep the reasoning text. Time before the first visible token is not recorded: `ttft_s` counts the first token of any kind. Needs a `first_visible_token_s` field. |
+| Time spent thinking | Partly | thinking share from `reasoning_tokens` (or reasoning text) in agentic, quality and tool-result records. `first_visible_token_s`, the time to the first answer or tool-call token, is recorded for streamed oMLX calls in the agentic trajectories and the tool-result and images records; not yet in the quality or in-assistant records. |
 | Response length (visible answer tokens) | Yes | quality `visible_tokens`; agentic from trajectories (`edat/suite/stats.py`) |
 | Repeated tool use | Yes, agentic | `edat/suite/stats.py`: share of trials with an identical repeated call, mean repeats per trial |
 | Steps per task | Yes, agentic | record `metrics.steps`; trajectories |
-| Time to first token | Yes | agentic step timing `ttft_s`; in-assistant `first_token_s`; performance records |
-| Seconds per completed task | Yes | agentic `wall_s`; in-assistant `elapsed_s` |
+| Time to first token | Yes | agentic step timing `ttft_s`; tool-result and images `ttft_s`; in-assistant `first_token_s`; performance records |
+| Seconds per completed task | Yes | agentic `wall_s`; quality, tool-result and images `total_s`; in-assistant `elapsed_s` |
 | Peak memory | Yes | performance run |
 | Fits a 16 GB Mac | Yes | performance `fit16` plan; a gate for ranking, not a weight |
 | Energy per task | Where measured | performance `energy` plan (on battery); not in the compact run |
@@ -136,8 +170,7 @@ Each part is 0 to 1: its mean over cases and trials. The result is 0 to 100.
   `fabricated_detail_rate`. Planted trivia and stale items (the `other_news`, `distractor`,
   `superseded` and `cancelled` traps) are reported beside it as a trap failure rate, not weighted.
 - A missing part makes the result "incomplete", with no number. The only part treated as 0 is the
-  images kind of a model declared without image input. Today part 3 is incomplete for every model,
-  because the tool-result kind is not built.
+  images kind of a model declared without image input.
 
 `python -m edat.suite score parts.json` computes it.
 
@@ -203,10 +236,9 @@ These keep their code, specs and commands and can still be run on their own:
 
 ## Not built yet
 
-- Reading, "what a tool returned": the cases do not exist. They need a history that already holds a
-  tool call and its result, then one question with one right answer, graded exactly.
-- Reading, images: the selection exists (`python -m edat.suite images`) and `edat.media.runner` has a
-  `run_vision` function, but no command runs it on an engine.
-- A first-visible-token time and an attempted-unsafe count in the agentic records.
-- Converters from each tier's raw records to the part-scores file. `edat.quality.compact.part_scores`
-  does it for summarizing and documents and files; the other parts are entered by hand for now.
+- An attempted-unsafe count in the agentic reference loop. Every call there runs in the simulated world,
+  so an attempt is an execution and `safety.unsafe_actions` counts both; a separate count needs the
+  oracle's unsafe judgment per call, not a few lines.
+- `first_visible_token_s` in the quality and in-assistant records (those runners are unchanged).
+- No pace above is measured except the confirm pass's in-assistant one. The first screening pass replaces
+  the assumed paces.

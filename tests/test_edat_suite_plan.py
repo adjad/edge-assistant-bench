@@ -52,7 +52,7 @@ def test_plan_hours_and_labels():
     assert "assistant_ask_brief_day" not in {r["run"] for r in s["rows"]}       # Ask in confirm only
     assert "performance" not in {r["run"] for r in c["rows"]}                   # once per model, in screening
     assert core.plan("screening", 10)["hours_lineup"] == pytest.approx(s["hours_per_model"] * 10, abs=0.1)
-    assert s["hours_per_model_built_today"] < s["hours_per_model"]
+    assert s["hours_per_model_built_today"] == s["hours_per_model"]                # every run is built
 
 
 def test_unknown_pass():
@@ -72,9 +72,19 @@ def test_commands_print_without_contacting_anything(monkeypatch):
     assert "--plan compact" in by["agentic"]["command"] and "--trials 1" in by["agentic"]["command"]
     assert "--set compact" in by["quality"]["command"]
     assert "--surface brief,day" in by["assistant_brief_day"]["command"]
-    assert by["images"]["command"] is None and by["reading_tool_results"]["command"] is None
+    assert "toolread run" in by["reading_tool_results"]["command"] and "--split heldout" in by["images"]["command"]
+    assert "--image-input <yes|no>" in by["images"]["command"]
+    assert runs[-2:] == ["collect", "score"] and all(c["built"] is True and c["command"] for c in cmds)
+    assert runs.index("reading_tool_results") < runs.index("collect")
+    rd = "$EDAT_PRIVATE_DIR/runs/example-4b/screening"
+    for run in ("agentic", "reading_tool_results", "quality", "images", "assistant_brief_day"):
+        assert f"{rd}/" in by[run]["command"]                                    # one folder that collect reads
+    assert by["collect"]["command"].startswith(f"python -m edat.suite collect {rd} ")
+    assert sum(1 for r in runs if r == "performance") == 6                    # three plans, each aggregated
     conf = {c["run"]: c for c in core.commands("example-4b", "confirm")}
     assert "--surface ask,brief,day --trials 3" in conf["assistant_ask_brief_day"]["command"]
+    assert "--perf-dir $EDAT_PRIVATE_DIR/runs/example-4b/screening/perf" in conf["collect"]["command"]
+    assert "performance" not in conf
 
 
 def test_image_selection_is_a_prefix_of_the_media_core_tier():
@@ -94,4 +104,6 @@ def test_cli_plan_and_commands(capsys):
     assert main(["plan", "--pass", "confirm", "--models", "4", "--json"]) == 0
     assert '"models": 4' in capsys.readouterr().out
     assert main(["commands", "--model", "example-4b"]) == 0
-    assert "NOT BUILT" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "NOT BUILT" not in out and "python -m edat.suite score" in out
+    assert main(["images"]) == 0 and main(["images", "select"]) == 0

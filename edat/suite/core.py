@@ -112,41 +112,59 @@ def image_selection() -> dict[str, list[int]]:
     return {fam: list(sel["indices"][:IMAGES_PER_FAMILY]) for fam, sel in v1.items()}
 
 
-def commands(model: str, pass_name: str = "screening", m: dict | None = None) -> list[dict]:
-    """The commands for one model, in run order. Printed only: nothing is started. Placeholders in angle
-    brackets are filled by whoever runs them (engine port, board version, results folder, device)."""
+def commands(model: str, pass_name: str = "screening", m: dict | None = None, *,
+             run_dir: str | None = None) -> list[dict]:
+    """The commands for one model and pass, in run order, ending with `collect` and `score`. Printed only:
+    nothing is started. Every run writes under one folder per model and pass (`run_dir`), which `collect`
+    reads. Placeholders in angle brackets are filled by whoever runs them (engine port, board version,
+    commit, device, the model author's sampling, whether the model takes images)."""
     m = m or manifest()
     t = trials(pass_name, m)
+    rd = run_dir or f"$EDAT_PRIVATE_DIR/runs/{model}/{pass_name}"
     out = []
     by_id = {r["id"]: r for r in m["runs"]}
 
-    def add(run_id: str, cmd: str | None, note: str = ""):
-        r = by_id[run_id]
-        if pass_name in r["passes"]:
-            out.append({"run": run_id, "feeds": r["feeds"] + r.get("also_reports", []), "built": r["built"],
-                        "command": cmd, "note": note})
+    def add(run_id: str, cmd: str | None, note: str = "", feeds: list | None = None, built=None):
+        r = by_id.get(run_id)
+        if r is None or pass_name in r["passes"]:
+            out.append({"run": run_id, "feeds": feeds if feeds is not None else r["feeds"] + r.get("also_reports", []),
+                        "built": r["built"] if built is None else built, "command": cmd, "note": note})
 
-    add("agentic", f"python -m edat.cases.agentic_run run --out $EDAT_PRIVATE_DIR/runs/agentic --plan compact "
-                   f"--board-version <board version> --trials {t} --model {model}",
+    sampling = "--temperature <author's> --top-p <author's> --top-k <author's>"
+    common = (f"--model {model} --split heldout --trials {t} --board-version <board version> "
+              f"--harness-commit <commit> --url http://127.0.0.1:<engine port> --device-id <device> "
+              f"--weights-sha256 <sha256> {sampling}")
+    add("agentic", f"python -m edat.cases.agentic_run run --out {rd}/agentic --plan compact "
+                   f"--board-version <board version> --trials {t} --model {model} "
+                   f"--url http://127.0.0.1:<engine port>",
         "held-out split; plan first with: python -m edat.cases.agentic_run plan --out <dir> --plan compact")
-    add("reading_tool_results", None,
-        "not built: needs cases whose history already holds a tool call and its result, then one question")
+    add("reading_tool_results", f"python -m edat.suite toolread run --out {rd}/toolread {common}",
+        "once per machine first: python -m edat.suite toolread init-heldout-seed")
     add("quality", f"python -m edat.quality run --model {model} --base-url http://127.0.0.1:<engine port> "
                    f"--split heldout --set compact --trials {t} --board-version <board version> "
                    f"--harness-commit <commit> --device-id <device> --weights-sha256 <sha256> "
-                   f"--temperature <author's> --top-p <author's> --top-k <author's>",
+                   f"{sampling} --store {rd}/quality",
         "sampling: the model author's recommended settings; thinking as the model ships")
-    add("images", None, "not built: the selection is `python -m edat.suite images`; no command runs the "
-                        "vision runner on an engine yet")
+    add("images", f"python -m edat.suite images run --out {rd}/images --image-input <yes|no> {common}",
+        "--image-input no records every item 'no image input' without an engine call")
     prof = " ".join(f"--profile {p}" for p in PROFILES)
     add("assistant_brief_day", f"python scripts/run_productbench.py --model {model} {prof} --surface brief,day "
-                               f"--trials {t}", "Harbor must be closed; the run uses its own isolated ports")
+                               f"--trials {t} --out {rd}/assistant",
+        "Harbor must be closed; the run uses its own isolated ports")
     add("assistant_ask_brief_day", f"python scripts/run_productbench.py --model {model} {prof} "
-                                   f"--surface ask,brief,day --trials {t}",
+                                   f"--surface ask,brief,day --trials {t} --out {rd}/assistant",
         "Ask is reported beside the score, not weighted")
     lv = " ".join(str(x) for x in by_id["performance"]["levels"])
     for plan_name, extra in (("speed", f" --levels {lv}"), ("load", ""), ("fit16", "")):
         add("performance", f"python -m edat.perf run --manifest <models.json> --models {model} --plan {plan_name}"
-                           f"{extra} --engine http://127.0.0.1:<engine port>",
+                           f"{extra} --engine http://127.0.0.1:<engine port> --out {rd}/perf/{plan_name}",
             "once per model, in the first pass it takes part in")
+        add("performance", f"python -m edat.perf aggregate {rd}/perf/{plan_name}/<run id>/run-<run id>.json "
+                           f"--out {rd}/perf/aggregated-{plan_name}.json", "cells and verdicts for the collector")
+    perf = "" if "screening" in by_id["performance"]["passes"] and pass_name == "screening" else \
+        f" --perf-dir {run_dir.rsplit('/', 1)[0] if run_dir else f'$EDAT_PRIVATE_DIR/runs/{model}'}/screening/perf"
+    add("collect", f"python -m edat.suite collect {rd} --model {model} --pass {pass_name}{perf} --out {rd}/parts.json",
+        "every part, or the list of what is incomplete; fails loudly if a case is in two parts",
+        feeds=["the parts file"], built=True)
+    add("score", f"python -m edat.suite score {rd}/parts.json", "", feeds=["capability"], built=True)
     return out

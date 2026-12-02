@@ -5,7 +5,7 @@
 # spec assumes, and is replaced once a run measures it.
 name: Edge Assistant Bench
 tagline: agents for edge devices, tested on assistant tasks
-version: compact-core/2
+version: compact-core/3
 reference_mac: MacBook Pro, M5 Pro, 24 GB
 
 passes:
@@ -41,9 +41,9 @@ parts:
     sub_parts:
       tool_results:
         title: What a tool returned
-        source: not built; needs cases whose history already holds a tool call and its result, then one question
+        source: edat/suite/toolread.py, a history holding one tool call and its result, then one question with one right answer; 7 tool kinds, 3 result sizes, planted distractors; graded exactly
         items: 90
-        built: false
+        built: true
       documents_files:
         title: Documents and files
         source: quality point questions (email, thread, document; 45) and point and numeric questions (spreadsheets, calendars, numeric cases; 45); sources used for summarizing are excluded
@@ -53,7 +53,7 @@ parts:
         title: Images
         source: media V1 synthetic families, 11 families x 11 images x 1 question, a prefix of the core tier's order
         items: 121
-        built: selection only (no command runs the vision runner on an engine yet)
+        built: true
   summarizing:
     title: Summarizing
     what: 0.6 x importance-weighted coverage of planted key points (core 2, secondary 1) + 0.4 x max(0, 1 - 2 x invented-detail rate)
@@ -90,7 +90,8 @@ runs:
     pace: assumed
     basis: one model turn, the agentic tier's pace
     passes: [screening, confirm]
-    built: false
+    built: true
+    command: python -m edat.suite toolread run
   - id: quality
     feeds: [summarizing, reading]
     items: 150
@@ -106,7 +107,8 @@ runs:
     pace: assumed
     basis: edat/media/tiers/pace.yaml, 1.5 s per image question plus 10% overhead
     passes: [screening, confirm]
-    built: false
+    built: true
+    command: python -m edat.suite images run
   - id: assistant_brief_day
     feeds: [triage, planning]
     items: 3
@@ -135,6 +137,7 @@ runs:
     once_per_model: true
     built: true
 
+# python -m edat.suite collect <run-dir> reads every run above and writes the parts file `score` reads.
 unscored:
   - ask_end_to_end
   - consistency
