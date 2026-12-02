@@ -519,7 +519,7 @@ def generate(out: Path, *, split: str, families=BASE_FAMILIES, per_family=BASE_P
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="tinyagent-bench V5 robustness items")
+    ap = argparse.ArgumentParser(description="Edge Assistant Bench V5 robustness items")
     sub = ap.add_subparsers(dest="cmd", required=True)
     g = sub.add_parser("generate")
     g.add_argument("--split", default="dev", choices=("dev", "heldout"))

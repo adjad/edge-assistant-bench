@@ -51,7 +51,7 @@ def power_state(pmset_batt: str, pmset_g: str, therm: str) -> dict:
 
 
 OMLX_APP_PLIST = Path("/Applications/oMLX.app/Contents/Info.plist")
-# tinyagent-bench's reference Mac (decision 2026-11-18): MacBook Pro, M5 Pro, 24 GB.
+# Edge Assistant Bench's reference Mac (decision 2026-11-18): MacBook Pro, M5 Pro, 24 GB.
 MAC_REF = {"soc": "M5 Pro", "ram_gb": 24}
 
 

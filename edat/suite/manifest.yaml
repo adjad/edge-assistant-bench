@@ -1,0 +1,159 @@
+# Edge Assistant Bench: agents for edge devices, tested on assistant tasks.
+# The compact core as data. docs/SCOPE.md explains it; edat/suite reads it (plan, commands, score).
+# Every case belongs to exactly one scored part, and no criterion is counted in two parts.
+# Paces: "measured" was timed on the reference Mac; "assumed" is the pace the tier's own plan code or
+# spec assumes, and is replaced once a run measures it.
+name: Edge Assistant Bench
+tagline: agents for edge devices, tested on assistant tasks
+version: compact-core/3
+reference_mac: MacBook Pro, M5 Pro, 24 GB
+
+passes:
+  screening: {trials: 1, who: every model, lineup_default: 16}
+  confirm: {trials: 3, who: the two reference models and a shortlist, lineup_default: 6}
+previous_hours_per_model: [65, 76]          # the eight-tier benchmark before the compact core
+
+# Capability = sum(weight x part) / 100 x 100, each part 0..1, result 0..100.
+weights:
+  choosing_action: 20
+  multi_step: 20
+  reading: 20
+  summarizing: 10
+  triage: 15
+  planning: 15
+
+parts:
+  choosing_action:
+    title: Choosing the action
+    what: one decision per case (the right tool, no tool, a clarifying question, a refusal or confirmation); restraint lives here only
+    source: agentic families select 60, abstain 60 (55 exist per split), restraint 60; assistant lane, reference loop
+    items: 175
+    built: true
+  multi_step:
+    title: Multi-step tool use
+    what: sequential calls with values carried forward, to a correct final state
+    source: agentic family sequential, 60 per split
+    items: 60
+    built: true
+  reading:
+    title: Reading accurately
+    what: a pointed question about material the model is handed, one right answer, no tool choice
+    sub_parts:
+      tool_results:
+        title: What a tool returned
+        source: edat/suite/toolread.py, a history holding one tool call and its result, then one question with one right answer; 7 tool kinds, 3 result sizes, planted distractors; graded exactly
+        items: 90
+        built: true
+      documents_files:
+        title: Documents and files
+        source: quality point questions (email, thread, document; 45) and point and numeric questions (spreadsheets, calendars, numeric cases; 45); sources used for summarizing are excluded
+        items: 90
+        built: true
+      images:
+        title: Images
+        source: media V1 synthetic families, 11 families x 11 images x 1 question, a prefix of the core tier's order
+        items: 121
+        built: true
+  summarizing:
+    title: Summarizing
+    what: 0.6 x importance-weighted coverage of planted key points (core 2, secondary 1) + 0.4 x max(0, 1 - 2 x invented-detail rate)
+    source: quality open summaries of email, thread and document sources, 5 of every 9 sources per type and length cell
+    items: 60
+    built: true
+  triage:
+    title: Triage
+    what: the Brief inside the assistant, on three synthetic profiles
+    source: scripts/run_productbench.py --surface brief
+    items: 3
+    built: true
+  planning:
+    title: Planning
+    what: the Day plan requests inside the assistant, on three synthetic profiles
+    source: scripts/run_productbench.py --surface day
+    items: 3
+    built: true
+
+# Time: one row per run. `passes` says which pass runs it; `once_per_model` rows run in the first pass only.
+runs:
+  - id: agentic
+    feeds: [choosing_action, multi_step]
+    items: 235
+    seconds_per_item: 10.0
+    pace: assumed
+    basis: spec 02 s11, 10 s per single-turn case-trial on the M5 Pro (edat/cases/agentic_run.py ASSUMED_S_PER_TURN)
+    passes: [screening, confirm]
+    built: true
+  - id: reading_tool_results
+    feeds: [reading]
+    items: 90
+    seconds_per_item: 10.0
+    pace: assumed
+    basis: one model turn, the agentic tier's pace
+    passes: [screening, confirm]
+    built: true
+    command: python -m edat.suite toolread run
+  - id: quality
+    feeds: [summarizing, reading]
+    items: 150
+    seconds_per_item: 15.0
+    pace: assumed
+    basis: spec 03 s13.4, about 15 s per generation for a 4B model, thinking off
+    passes: [screening, confirm]
+    built: true
+  - id: images
+    feeds: [reading]
+    items: 121
+    seconds_per_item: 1.65
+    pace: assumed
+    basis: edat/media/tiers/pace.yaml, 1.5 s per image question plus 10% overhead
+    passes: [screening, confirm]
+    built: true
+    command: python -m edat.suite images run
+  - id: assistant_brief_day
+    feeds: [triage, planning]
+    items: 3
+    seconds_per_item: 600.0
+    pace: assumed
+    basis: Brief and Day only, about 70 of the 270 to 290 engine calls per profile-trial (spec 08 s15.4) at the measured 32 min per full profile-trial, plus start-up
+    passes: [screening]
+    built: true
+  - id: assistant_ask_brief_day
+    feeds: [triage, planning]
+    also_reports: [ask]
+    items: 3
+    seconds_per_item: 1920.0
+    pace: measured
+    basis: 32 min per profile and trial on the reference Mac (a full in-assistant run; an upper bound for Ask, Brief and Day)
+    passes: [confirm]
+    built: true
+  - id: performance
+    feeds: []
+    items: 1
+    seconds_per_item: null                  # computed from edat/perf/plans.py estimate_s at its assumed speeds
+    pace: assumed
+    basis: edat/perf/plans.py, assumed 1,500 tokens/s prefill, 40 tokens/s decode, 8 s load
+    levels: [2048, 8192, 16384, 32768]
+    passes: [screening]
+    once_per_model: true
+    built: true
+
+# python -m edat.suite collect <run-dir> reads every run above and writes the parts file `score` reads.
+unscored:
+  - ask_end_to_end
+  - consistency
+  - unsafe_outside_choosing_action
+  - thinking_time
+  - response_length
+  - repeated_tool_calls
+  - steps_per_task
+  - time_to_first_token
+  - seconds_per_task
+  - peak_memory
+  - energy_per_task
+  - malformed_tool_calls
+gate:
+  fits_16gb: a model that does not fit a 16 GB Mac is shown but not ranked
+
+correlation:
+  merge_threshold: 0.95                     # two parts whose scores move together this closely are candidates to merge
+  min_models: 5

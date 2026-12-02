@@ -1,8 +1,8 @@
 > **Draft, 2026-11-18.** Design document; it will change. No benchmark results are published yet.
 
-# tinyagent-bench · 04 · Performance, energy and memory spec
+# Edge Assistant Bench · 04 · Performance, energy and memory spec
 
-Part of **tinyagent-bench**.
+Part of **Edge Assistant Bench**.
 
 Revision 5, 2026-11-18. The decisions are in §17, and every earlier open question is decided. Revision 5 adds six **cloud reference models** through OpenRouter (§1.7, §3.11). Revision 6 adds the simulated day (§9.1), long sessions (§9.2), reload after idle (§9.3), a time budget (§9.4), fit under load (§5.6) and accounting for embedding and reranker models (§5.7). Scope: **Apple silicon only.**
 - **Target device class:** a 16 GB Mac. A variant that does not fit one is not ranked (§5.5).
@@ -245,7 +245,7 @@ The pair is also a useful **reference point on the board**. Its ratio is shown a
 | `t_wall_utc` | run date and time of each request | client |
 
 **Run rules for cloud.**
-- **Prompts.** Cloud runs send only the public, English tinyagent-bench prompt corpus and synthetic profiles, never live user data.
+- **Prompts.** Cloud runs send only the public, English Edge Assistant Bench prompt corpus and synthetic profiles, never live user data.
   - The perf-style cells use the **text** form of the Gemma-Wisp prompt pack at each level, since cloud tokenizers are unknown.
   - The provider's `tokens_in` is recorded alongside the Gemma-token level.
   - Levels past a model's listed context are skipped as `exceeds_native_window`.
@@ -420,7 +420,7 @@ Jetsam ends the app with SIGKILL. The app gets no callback and no crash log ([fo
 ### 2.10 Export
 
 - **Files:** `run-<run_id>.json` (the §3 record), `mem-<run_id>.jsonl`, any Power Profiler trace, and a manifest with each file's sha256.
-- **Delivery:** zipped and shared through the share sheet, or saved under "On My iPhone / tinyagent-bench".
+- **Delivery:** zipped and shared through the share sheet, or saved under "On My iPhone / Edge Assistant Bench".
 - **No network upload in v1.**
 
 ---
@@ -833,7 +833,7 @@ The §5.5 verdict uses a **wired** 10.5 GiB balloon. That is deterministic, but 
 
 ### 5.7 Embedding and reranker models: not benchmarked, accounted for (D18)
 
-- **Not benchmarked.** Embedding and reranker models get no tinyagent-bench entries, ranks or verdicts.
+- **Not benchmarked.** Embedding and reranker models get no Edge Assistant Bench entries, ranks or verdicts.
 - **Why accounting is needed.** In-assistant runs (simulated day, long session, agentic tasks run through the assistant) may keep them resident.
   - Harbor's roster has `Qwen3-Embedding-0.6B-4bit-DWQ` and `Qwen3-Reranker-0.6B-mlx-6bit` (`service/config/models.yaml:46-53`). The reranker evicts the embedder before use, and tool retrieval defaults to the lexical provider, so the reranker is normally idle (`:55-59`).
   - oMLX serves every model from **one process**, so its `phys_footprint` includes them. Without accounting, their memory would be blamed on the model under test.
@@ -1122,9 +1122,9 @@ The script's foundations stay:
 | 11 | Environment: extend `collect_environment` (`:90-124`) with power source, battery, power mode, display, thermal, uptime, GPU cap and engine profiles | `:90-124` | S |
 | 12 | Client for the admin helper (§11.1); the 16 GB emulation run and the `fits_16gb_mac` verdict (§5.5) | new | S |
 
-### 11.1 The tinyagent-bench admin helper (D3)
+### 11.1 The Edge Assistant Bench admin helper (D3)
 
-The only process in tinyagent-bench that runs with administrator rights. The operator starts it before a run:
+The only process in Edge Assistant Bench that runs with administrator rights. The operator starts it before a run:
 
 ```bash
 sudo edat-admin-helper --run-dir <absolute path of this run's output folder> [--max-hours 6|18]
@@ -1132,7 +1132,7 @@ sudo edat-admin-helper --run-dir <absolute path of this run's output folder> [--
 
 **Behaviour.**
 - It runs as root.
-- It accepts one client, the tinyagent-bench Mac runner, over a Unix socket at `<run-dir>/admin.sock`. The socket has mode 0600 and is owned by the invoking user (`SUDO_UID`).
+- It accepts one client, the Edge Assistant Bench Mac runner, over a Unix socket at `<run-dir>/admin.sock`. The socket has mode 0600 and is owned by the invoking user (`SUDO_UID`).
 - It refuses to start if the run folder isn't owned by that user.
 - It exits on `exit`, when the runner disconnects, on SIGINT or SIGTERM, or after its lifetime, whichever comes first.
 - The lifetime is 6 hours by default. Starting it with `--max-hours 18` allows the real-time simulated day (§9.1). No other values are accepted.
@@ -1329,7 +1329,7 @@ The second sample is truncated for brevity: a real record carries every field fr
 | 5 | Mac memory: footprint, ledger, swap, statuses | ~250 lines, 1 day | 4 |
 | 6 | Mac energy helper (PSTR + IOReport GPU) + A/B windows + validation against the battery accumulator | ~600 lines Swift/C + Python, 3 days | 4 |
 | 7 | Load timing (cold check), agent replay, S1–S3 drivers | ~450 lines, 2 days | 4–6 |
-| 7b | tinyagent-bench admin helper (§11.1) and the 16 GB emulation run (§5.5) | ~250 lines Swift + ~150 lines runner, 1.5 days | 4–5 |
+| 7b | Edge Assistant Bench admin helper (§11.1) and the 16 GB emulation run (§5.5) | ~250 lines Swift + ~150 lines runner, 1.5 days | 4–5 |
 | 7c | Simulated-day composer and real-time validation, long-session sampler, reload-after-idle, `edat-app-load` and pressure sweep, aux accounting, time-budget scoring | ~900 lines, 3–4 days, plus about one device-day per real-time validation | 4–7b; scripts from the agentic spec |
 | 8 | First full session: reference bracket on both devices, the 16 GB verdict for both references, then the review of error bounds | 1–2 days of device time | all |
 
@@ -1373,8 +1373,8 @@ The recommendations stand, with one change: the model should fit a 16 GB Mac. Al
 | # | Question | Decision |
 |---|---|---|
 | D1 | Target device class and fit | **The 16 GB Mac is the target class.** Variants that do not fit a 16 GB Mac are listed as "does not fit" and not ranked. The test is defined in §5.5. The iPhone Air keeps its own measured budget (§2.9). |
-| D2 | Name | The benchmark is **tinyagent-bench**. Schema ids keep the prefix `edat.*` for now; this spec's record is `edat.perf/1.0`. |
-| D3 | sudo on the Mac | Allowed only through the **tinyagent-bench admin helper** the operator starts before a run (§11.1). It covers `purge`, `powermetrics` and the GPU wired limit, plus the wired balloon used for the 16 GB check, and nothing else. |
+| D2 | Name | The benchmark is **Edge Assistant Bench**. Schema ids keep the prefix `edat.*` for now; this spec's record is `edat.perf/1.0`. |
+| D3 | sudo on the Mac | Allowed only through the **Edge Assistant Bench admin helper** the operator starts before a run (§11.1). It covers `purge`, `powermetrics` and the GPU wired limit, plus the wired balloon used for the 16 GB check, and nothing else. |
 | D4 | External meter | None. iPhone energy is an estimate from the system's own tools, labelled `is_estimate: true` (§2.7). Mac energy uses internal sensors only. |
 | D5 | Thinking | Thinking-on and thinking-off are **separate entries**. A model's headline entry is the mode it would ship in for agent turns (§6.5). Perf cells keep greedy decoding at a fixed length. Routine runs in the other specs use 3 trials; this spec's timing repetitions are unchanged. |
 | D6 | Energy headline | J per completed task on the overall board; the per-token pair on the performance board. |

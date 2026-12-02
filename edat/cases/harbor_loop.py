@@ -600,7 +600,7 @@ _register()
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         prog="python -m edat.cases.harbor_loop",
-        description="Run tinyagent-bench's assistant-lane cases through Harbor's own Ask turn on oMLX "
+        description="Run Edge Assistant Bench's assistant-lane cases through Harbor's own Ask turn on oMLX "
                     "(the harbor-loop column). Writes edat.result/1.0 records with suite harbor-loop.")
     ap.add_argument("--model", required=True)
     ap.add_argument("--profile-as", default=None)

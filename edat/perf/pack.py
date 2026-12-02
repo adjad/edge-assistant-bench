@@ -217,7 +217,7 @@ def validate_record(rec: dict[str, Any]) -> None:
         raise PackError(f"corpus record schema is {rec.get('schema')!r}, expected {AGENT_CORPUS_SCHEMA!r}")
     if rec.get("lang") != "en":
         raise PackError(f"corpus record for level {rec.get('level')} has lang {rec.get('lang')!r}; "
-                        "EDAT packs are English only")
+                        "Edge Assistant Bench packs are English only")
     if not isinstance(rec.get("level"), int):
         raise PackError("corpus record has no integer 'level'")
     msgs = rec.get("messages")
@@ -485,7 +485,7 @@ def _build_replay(tok: ModelTokenizer, traj: dict[str, Any], thinking: bool, non
     if traj.get("schema") != AGENT_TRAJECTORY_SCHEMA:
         raise PackError(f"trajectory schema is {traj.get('schema')!r}, expected {AGENT_TRAJECTORY_SCHEMA!r}")
     if traj.get("lang") != "en":
-        raise PackError(f"trajectory lang is {traj.get('lang')!r}; EDAT packs are English only")
+        raise PackError(f"trajectory lang is {traj.get('lang')!r}; Edge Assistant Bench packs are English only")
     steps = traj.get("steps")
     if not isinstance(steps, list) or len(steps) != REPLAY_STEPS:
         raise PackError(f"the trajectory must have exactly {REPLAY_STEPS} steps")
@@ -672,7 +672,7 @@ def load_pack(path: str | Path, tokenizer: ModelTokenizer | None = None) -> dict
     if pack.get("schema") != PROMPT_PACK_SCHEMA:
         raise PackError(f"not a prompt pack (schema {pack.get('schema')!r})")
     if pack.get("language") != "en":
-        raise PackError(f"the pack's language is {pack.get('language')!r}; EDAT packs are English only")
+        raise PackError(f"the pack's language is {pack.get('language')!r}; Edge Assistant Bench packs are English only")
     if pack.get("pack_sha256") != compute_pack_sha256(pack):
         raise PackError("pack_sha256 does not match the pack's content")
     if tokenizer is not None:
@@ -712,7 +712,7 @@ def _read_jsonl(path: str) -> tuple[list[dict], str]:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="python -m edat.perf.pack", description="Build an EDAT prompt pack.")
+    ap = argparse.ArgumentParser(prog="python -m edat.perf.pack", description="Build an Edge Assistant Bench prompt pack.")
     ap.add_argument("--corpus", required=True, help="edat-agent-corpus-v1.jsonl")
     ap.add_argument("--trajectory", required=True, help="edat-agent-trajectory-v1.json")
     ap.add_argument("--model-dir", help="model directory with tokenizer.json and a chat template")

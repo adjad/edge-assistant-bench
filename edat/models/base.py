@@ -1,4 +1,4 @@
-"""The model adapter: one `chat()` interface for every runtime tinyagent-bench drives.
+"""The model adapter: one `chat()` interface for every runtime Edge Assistant Bench drives.
 
 Every client (the scripted stub, oMLX on the Mac, the hosted OpenRouter
 reference) implements `ModelClient.chat` and returns a `ChatResult`. The
@@ -6,7 +6,7 @@ reference loop, the quality tests, the vision and audio tests and the
 performance runner all call this one method, so a result means the same thing
 whichever runtime produced it. See docs/benchmark/model-adapter.md.
 
-Two rules the rest of tinyagent-bench relies on:
+Two rules the rest of Edge Assistant Bench relies on:
 
 * **A malformed tool call is the model's failure, never an engine fault.** If
   the arguments a model wrote are not a JSON object, the call still comes back
@@ -107,10 +107,13 @@ class Timing:
     `ttft_s` is the time from sending the request to the first generated
     token (content, reasoning or tool-call delta); None when the client did
     not stream. `total_s` is the time to the end of the response.
+    `first_visible_token_s` is the time to the first answer-text or tool-call
+    delta, reasoning left out; None when the client did not stream.
     """
 
     ttft_s: float | None = None
     total_s: float | None = None
+    first_visible_token_s: float | None = None
 
     def to_record(self) -> dict:
         return asdict(self)
@@ -167,7 +170,7 @@ class EngineError(RuntimeError):
 
 
 class ConfigurationError(ValueError):
-    """The client was set up in a way tinyagent-bench forbids (wrong origin, missing key)."""
+    """The client was set up in a way Edge Assistant Bench forbids (wrong origin, missing key)."""
 
 
 @runtime_checkable

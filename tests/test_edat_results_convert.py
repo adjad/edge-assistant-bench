@@ -880,7 +880,7 @@ def test_productbench_cloud_row(tmp_path):
     assert rec["settings"]["sampling_source"] == "provider_default"
 
 
-# --- the iPhone runner's export (tinyagent-bench-<run_id>.zip) -------------
+# --- the iPhone runner's export (edge-assistant-bench-<run_id>.zip) -------------
 
 PHONE_RUN_ID = "2026-12-02T08-00-00Z-ab12"
 
@@ -914,8 +914,8 @@ def write_export(tmp_path, *, doc=None, tamper=None, extra_entry=None, manifest=
         files[f"manifest-{PHONE_RUN_ID}.json"] = json.dumps(
             {"schema": "edat.export-manifest/1", "record_schema": "edat.perf/1.0", "run_id": PHONE_RUN_ID,
              "files": listed}).encode()
-    path = tmp_path / f"tinyagent-bench-{PHONE_RUN_ID}.zip"
-    prefix = f"tinyagent-bench-{PHONE_RUN_ID}/" if nested else ""
+    path = tmp_path / f"edge-assistant-bench-{PHONE_RUN_ID}.zip"
+    prefix = f"edge-assistant-bench-{PHONE_RUN_ID}/" if nested else ""
     with zipfile.ZipFile(path, "w") as z:
         for n, b in files.items():
             z.writestr(prefix + n, b)

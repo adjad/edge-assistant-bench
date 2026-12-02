@@ -24,7 +24,7 @@ Case keys (all optional; `{fact}` placeholders are bound like the prompt's):
 
 Toolbench's world has no contact ids, so recipients are matched as strings:
 case-insensitive containment either way, and phone numbers by their digits
-(spaces, dashes and dots removed; the last 6 digits match). The tinyagent-bench
+(spaces, dashes and dots removed; the last 6 digits match). The Edge Assistant Bench
 repository's checker resolves recipients to contact ids against the
 profiles' ledger; this one is its Toolbench-side counterpart. `registry`
 takes that ledger's global canaries when it exists, so the canary check runs on

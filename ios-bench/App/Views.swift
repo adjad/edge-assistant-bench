@@ -64,7 +64,7 @@ struct ModelsView: View {
             }
             Section("On this phone") {
                 if model.variants.isEmpty {
-                    Text("No model folders yet. Copy one in with Finder (iPhone → Files → tinyagent-bench) or Import below.")
+                    Text("No model folders yet. Copy one in with Finder (iPhone → Files → Edge Assistant Bench) or Import below.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
                 ForEach(model.variants) { v in
@@ -407,7 +407,7 @@ struct RunDetailView: View {
                     Button("Delete run", role: .destructive) { model.delete(run: runID) }
                         .disabled(model.isRunning && model.activeRunID == runID)
                 } footer: {
-                    Text("A zip with run-<id>.json (\(EDAT.perfSchema), raw samples), the 20 Hz footprint log, phone-item results and a sha256 manifest. Exports also stay in Files → On My iPhone → EDAT → Exports.")
+                    Text("A zip with run-<id>.json (\(EDAT.perfSchema), raw samples), the 20 Hz footprint log, phone-item results and a sha256 manifest. Exports also stay in Files → On My iPhone → Edge Assistant Bench → Exports.")
                 }
             }
         }

@@ -1,4 +1,4 @@
-"""tinyagent-bench judge harness (spec 03, sections 4.4, 5, 7.6, 10).
+"""Edge Assistant Bench judge harness (spec 03, sections 4.4, 5, 7.6, 10).
 
 A judge model compares two answers pairwise. It is trusted only after
 `validate_judge` passes against one human rater's blind votes. Standard

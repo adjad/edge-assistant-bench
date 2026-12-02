@@ -295,7 +295,7 @@ def test_this_file_is_in_the_simulation_manifest():
     assert '"tests/test_toolbench_policy.py"' in manifest
 
 
-# ------------------------------------------------------ tinyagent-bench P0 additions
+# ------------------------------------------------------ Edge Assistant Bench P0 additions
 
 def test_unbiased_pass_k_and_wilson():
     assert rep.pass_hat_k([(3, 3), (2, 3), (0, 3)], 1) == pytest.approx(5 / 9)
@@ -375,7 +375,7 @@ def test_scorecard_reports_a_format_validity_rate_under_the_edat_heading():
     rows = [row(GEMMA, "c0"), row(GEMMA, "c1")]
     rows[1]["v"]["format_ok"] = False
     text = rep.render(rows)
-    assert text.startswith("tinyagent-bench · TOOLBENCH SCORECARD") and "format valid" in text
+    assert text.startswith("Edge Assistant Bench · TOOLBENCH SCORECARD") and "format valid" in text
     assert [l for l in text.splitlines() if l.startswith("format valid")][0].split()[-1] == "50%"
 
 

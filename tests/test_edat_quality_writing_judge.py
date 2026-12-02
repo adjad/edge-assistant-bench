@@ -189,7 +189,7 @@ def test_vote_screen_shows_brief_recipient_prefs_and_drafts():
     text = "\n".join(out)
     assert "Brief:" in text and "Bram Holt (landlord)" in text and "P9" in text
     assert "Limit: at most 120 words" in text
-    assert p["a"]["text"].split()[0] in text and "tinyagent-bench" in text and "EDAT" not in text
+    assert p["a"]["text"].split()[0] in text and "Edge Assistant Bench" in text and "EDAT" not in text
 
 
 def test_session_votes_and_summary_writing(tmp_path):
@@ -235,7 +235,7 @@ def test_cli_build_writing_and_help(tmp_path, capsys, monkeypatch):
     with pytest.raises(SystemExit):
         V.main(["--help"])
     helptext = capsys.readouterr().out
-    assert "tinyagent-bench" in helptext and "EDAT" not in helptext and "build-writing" in helptext
+    assert "Edge Assistant Bench" in helptext and "EDAT" not in helptext and "build-writing" in helptext
 
 
 # ---------------------------------------------------------------------------

@@ -427,7 +427,7 @@ def generate(out: Path, *, split: str, count: int = TOTAL, start: int = 0,
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="tinyagent-bench V3 image-to-action items")
+    ap = argparse.ArgumentParser(description="Edge Assistant Bench V3 image-to-action items")
     sub = ap.add_subparsers(dest="cmd", required=True)
     g = sub.add_parser("generate")
     g.add_argument("--split", default="dev", choices=("dev", "heldout"))

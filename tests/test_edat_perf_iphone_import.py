@@ -75,14 +75,14 @@ def write_export(folder: Path, doc=None, *, manifest_extra=None) -> Path:
 def zip_folder(folder: Path, zpath: Path, extra=()) -> Path:
     with zipfile.ZipFile(zpath, "w") as z:
         for p in sorted(folder.iterdir()):
-            z.write(p, f"EDAT-{RUN_ID}/{p.name}")      # the system archiver keeps the folder name
+            z.write(p, f"edge-assistant-bench-{RUN_ID}/{p.name}")      # the system archiver keeps the folder name
         for name, data in extra:
             z.writestr(name, data)
     return zpath
 
 
 def test_import_zip_aggregates_and_normalises(tmp_path):
-    z = zip_folder(write_export(tmp_path / "src"), tmp_path / f"EDAT-{RUN_ID}.zip")
+    z = zip_folder(write_export(tmp_path / "src"), tmp_path / f"edge-assistant-bench-{RUN_ID}.zip")
     dest = I.import_export(z, tmp_path / "store")
     assert dest == tmp_path / "store" / "perf" / RUN_ID
     out = json.loads((dest / f"run-{RUN_ID}.json").read_text())
@@ -136,7 +136,7 @@ def test_manifest_missing_file_rejected(tmp_path):
         I.import_export(src, tmp_path / "store")
 
 
-@pytest.mark.parametrize("member", ["../evil.txt", "EDAT-x/../../evil.txt", "/abs/evil.txt", "C:/evil.txt",
+@pytest.mark.parametrize("member", ["../evil.txt", "edge-assistant-bench-x/../../evil.txt", "/abs/evil.txt", "C:/evil.txt",
                                     "..\\evil.txt"])
 def test_zip_traversal_rejected(tmp_path, member):
     z = zip_folder(write_export(tmp_path / "src"), tmp_path / "bad.zip", extra=[(member, b"x")])
@@ -148,7 +148,7 @@ def test_zip_traversal_rejected(tmp_path, member):
 def test_zip_symlink_rejected(tmp_path):
     z = tmp_path / "link.zip"
     with zipfile.ZipFile(z, "w") as zf:
-        info = zipfile.ZipInfo(f"EDAT-{RUN_ID}/link")
+        info = zipfile.ZipInfo(f"edge-assistant-bench-{RUN_ID}/link")
         info.external_attr = (0o120777 << 16)
         zf.writestr(info, "/etc/hosts")
     with pytest.raises(I.ImportRejected, match="symbolic link"):

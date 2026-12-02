@@ -104,7 +104,7 @@ def convert_toolbench(src: Path | str, store: Path | str, *, board_version: str,
                       default_thinking: str | None = None, weights: dict[str, str] | None = None,
                       quant: dict[str, str] | None = None, run_dir: Path | str | None = None,
                       sample: bool = False) -> Path:
-    """Toolbench run directory -> one tinyagent-bench run. Returns the new run directory.
+    """Toolbench run directory -> one Edge Assistant Bench run. Returns the new run directory.
 
     `weights` / `quant` map model id -> fingerprint or sha256 / scheme, for
     legacy runs whose rows carry no `key`."""
@@ -294,7 +294,7 @@ _EXPORT_KINDS = {"mem-": "footprint_log", "phone-": "phone_results", "manifest-"
 
 
 def read_export(path: Path | str, workdir: Path) -> tuple[Path, list[Path]]:
-    """The iPhone runner's export (a `tinyagent-bench-<run_id>.zip`, or the folder it
+    """The iPhone runner's export (a `edge-assistant-bench-<run_id>.zip`, or the folder it
     unpacks to) -> (run document, the other files). Every file the
     `edat.export-manifest/1` lists is checked against its sha256 and size."""
     import zipfile
@@ -343,7 +343,7 @@ def read_export(path: Path | str, workdir: Path) -> tuple[Path, list[Path]]:
 def convert_perf(doc_path: Path | str, store: Path | str, *, board_version: str, device_id: str | None = None,
                  sampling_source: str = "engine_default", harness_commit: str | None = None,
                  run_dir: Path | str | None = None, sample: bool = False) -> Path:
-    """edat.perf/1.0 run document -> one tinyagent-bench run of tier perf.
+    """edat.perf/1.0 run document -> one Edge Assistant Bench run of tier perf.
 
     `doc_path` may also be the iPhone runner's export zip or folder; its manifest
     is verified and its footprint log and phone results are kept as attachments.
@@ -467,7 +467,7 @@ def convert_productbench(src: Path | str, store: Path | str, *, board_version: s
                          device_id: str | None = None, sampling_source: str = "author_recommended",
                          default_thinking: str | None = None, run_dir: Path | str | None = None,
                          sample: bool = False) -> Path:
-    """In-assistant results.jsonl (+ meta.json) -> one tinyagent-bench run of tier in_assistant."""
+    """In-assistant results.jsonl (+ meta.json) -> one Edge Assistant Bench run of tier in_assistant."""
     src = Path(src).expanduser()
     rows = [json.loads(line) for line in (src / "results.jsonl").read_text().splitlines() if line.strip()]
     meta = json.loads((src / "meta.json").read_text()) if (src / "meta.json").exists() else {}

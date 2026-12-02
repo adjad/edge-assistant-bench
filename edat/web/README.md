@@ -55,7 +55,7 @@ Never run the stack during a model run or a measurement.
    From the Firecrawl checkout, with this repository's override:
 
    ```bash
-   docker compose -f docker-compose.yaml -f <tinyagent-bench>/edat/web/compose.localhost.yaml up -d api
+   docker compose -f docker-compose.yaml -f <edge-assistant-bench>/edat/web/compose.localhost.yaml up -d api
    ```
 
    `up -d api` starts the API and its dependencies, and leaves FoundationDB
@@ -83,7 +83,7 @@ Never run the stack during a model run or a measurement.
 4. Stop the stack:
 
    ```bash
-   docker compose -f docker-compose.yaml -f <tinyagent-bench>/edat/web/compose.localhost.yaml down
+   docker compose -f docker-compose.yaml -f <edge-assistant-bench>/edat/web/compose.localhost.yaml down
    ```
 
 5. Read the counts the run printed (also stored in the snapshot's

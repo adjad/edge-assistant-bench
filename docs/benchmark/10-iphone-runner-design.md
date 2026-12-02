@@ -1,8 +1,8 @@
 > **Draft, 2026-11-18.** Design document; it will change. No benchmark results are published yet.
 
-# 10 · tinyagent-bench iPhone runner: design, build and device-run plan
+# 10 · Edge Assistant Bench iPhone runner: design, build and device-run plan
 
-Status: 2026-11-18, revision 2. This revision follows the benchmark's naming (tinyagent-bench; schema ids keep their `edat.*` form until the repository renames them), the performance spec's runner contract (`04-perf-energy-memory-spec.md` §2–§3, revisions 2–6: raw samples only, prompt pack, kill rules), the second reference model (base Gemma 4 E4B), the iPhone fallback variant (04 §1.6) and the phone parity items (`02-agentic-spec.md` §6).
+Status: 2026-11-18, revision 2. This revision follows the benchmark's naming (Edge Assistant Bench; schema ids keep their `edat.*` form until the repository renames them), the performance spec's runner contract (`04-perf-energy-memory-spec.md` §2–§3, revisions 2–6: raw samples only, prompt pack, kill rules), the second reference model (base Gemma 4 E4B), the iPhone fallback variant (04 §1.6) and the phone parity items (`02-agentic-spec.md` §6).
 
 The app and its measurement package are on branch `claude/bench-iphone-runner`, in the new folder `ios-bench/`, based on Harbor's `stage-0.1.7` at `01f8651`.
 
@@ -14,7 +14,7 @@ The research behind this file (MLX Swift; iOS memory, energy and install) is sum
 
 ## 0. The answer in brief
 
-- **What it is.** **tinyagent-bench** is the app's display name and the prefix of every export file. It measures and records **raw samples**: one `edat.perf/1.0` record per run, in the shape of 04 §3. It computes no statistics, cells or verdicts; the Mac aggregator does that for the Mac and the phone alike. Phone-item results are written as `edat-phone-result/v1` lines. The schema ids live in one place, the `EDAT` enum in `Sources/EdgeBenchCore/PerfRecord.swift`.
+- **What it is.** **Edge Assistant Bench** is the app's display name and the prefix of every export file. It measures and records **raw samples**: one `edat.perf/1.0` record per run, in the shape of 04 §3. It computes no statistics, cells or verdicts; the Mac aggregator does that for the Mac and the phone alike. Phone-item results are written as `edat-phone-result/v1` lines. The schema ids live in one place, the `EDAT` enum in `Sources/EdgeBenchCore/PerfRecord.swift`.
 - **Runtime.** MLX Swift directly, with the exact pins Harbor's iPhone app builds with:
   - `mlx-swift-lm` 3.32.3
   - `mlx-swift` 0.32.3
@@ -92,7 +92,7 @@ The research behind this file (MLX Swift; iOS memory, energy and install) is sum
 
 | Route | Practical? | Notes |
 |---|---|---|
-| **Finder over USB** (chosen) | Yes | File sharing is on. In Finder: the iPhone → **Files** → drag each folder onto **tinyagent-bench**. It lands in Documents, and the Models screen lists it with its role. |
+| **Finder over USB** (chosen) | Yes | File sharing is on. In Finder: the iPhone → **Files** → drag each folder onto **Edge Assistant Bench**. It lands in Documents, and the Models screen lists it with its role. |
 | `xcrun devicectl device copy to` | Yes, scriptable | `--domain-type appDataContainer`, one file at a time. |
 | In-app import | Yes, slow | Folders go to `Documents/Models`, `*.json` prompt packs to `Documents/Packs`, `*.jsonl` phone items to `Documents/PhoneItems`. |
 | Hub download | Not in v1 | The tuned weights exist only on the Mac, and a run should be in airplane mode. |
@@ -358,7 +358,7 @@ The estimates assume roughly 300–600 prefill tok/s and 12–25 decode tok/s on
 
 ### 8.2 The export (04 §2.10)
 
-**Results → run → Export** writes `Exports/tinyagent-bench-<run_id>/` and zips it as `tinyagent-bench-<run_id>.zip` with the system archiver (`NSFileCoordinator .forUploading`). The share sheet offers the zip, and both stay in **Files → On My iPhone → tinyagent-bench → Exports**. The folder holds:
+**Results → run → Export** writes `Exports/edge-assistant-bench-<run_id>/` and zips it as `edge-assistant-bench-<run_id>.zip` with the system archiver (`NSFileCoordinator .forUploading`). The share sheet offers the zip, and both stay in **Files → On My iPhone → Edge Assistant Bench → Exports**. The folder holds:
 
 - `run-<run_id>.json`: the `edat.perf/1.0` record;
   - `schema`, `kind: "local"`, `run_id`;
@@ -456,12 +456,12 @@ open ios-bench/EdgeBench.xcodeproj
 - On the phone, trust the developer: Settings → General → **VPN & Device Management**.
 
 **4. Copy both models (30–80 minutes over USB).**
-- In Finder, select the iPhone, open **Files**, and expand **tinyagent-bench**. Drag these one at a time, keeping the phone unlocked and plugged in:
+- In Finder, select the iPhone, open **Files**, and expand **Edge Assistant Bench**. Drag these one at a time, keeping the phone unlocked and plugged in:
   - the local `gemma-4-E4B-it-r5-step-01800-oQ4e-mtp` folder (Gemma-Wisp, 5.6 GB)
   - the local `gemma-4-E4B-it-oQ4e-mtp` folder (base, 5.5 GB)
 - In the app, open **Models** and pull to refresh. They should show as *Gemma-Wisp (Harbor r5, oQ4e)*, role baseline, and *Base Gemma 4 E4B (oQ4e)*, role reference.
 - Tap each, then **Verify SHA-256**: Gemma-Wisp should match Harbor's pinned files, and base should match the hashes taken on this Mac.
-- **If the Mac has prompt packs by then,** copy them into Files → tinyagent-bench → Packs. Each model then shows "prompt pack". Without packs the runs use stand-in prompts, which are recorded as such and must be re-run later for published numbers.
+- **If the Mac has prompt packs by then,** copy them into Files → Edge Assistant Bench → Packs. Each model then shows "prompt pack". Without packs the runs use stand-in prompts, which are recorded as such and must be re-run later for published numbers.
 
 **5. Prepare the conditions.**
 - Charge to about 90 %, then **unplug**. Turn Low Power Mode off.
@@ -476,14 +476,14 @@ open ios-bench/EdgeBench.xcodeproj
 
 **7. Check, export and send.**
 - In Results → the run, check **App budget at start**: about 6,000 MiB means the entitlement worked, about 3,300 MiB means it did not.
-- Tap **Export**, then **Share**, and AirDrop the `tinyagent-bench-<run_id>.zip` to the Mac. Exports also stay in Files → On My iPhone → tinyagent-bench → Exports.
+- Tap **Export**, then **Share**, and AirDrop the `edge-assistant-bench-<run_id>.zip` to the Mac. Exports also stay in Files → On My iPhone → Edge Assistant Bench → Exports.
 - Put the file in `data/results/iphone/`.
 
 **8. If Smoke passes, in this order (one per sitting, export after each):**
 1. **Memory budget (balloon):** about 5 minutes; reopen the app after each of the three kills.
 2. **Reference bracket:** Gemma-Wisp and base, about 70 minutes, with both models chosen on the Run screen.
 3. **Cold load:** reboot, wait 5 minutes, open the app, tick "I rebooted and waited 5 minutes", run it. Repeat on three separate reboots.
-4. **Phone parity items:** about 90 minutes for 120 items once the real subset is in Files → tinyagent-bench → PhoneItems (32 stand-in items otherwise). Then the **rendered slice**.
+4. **Phone parity items:** about 90 minutes for 120 items once the real subset is in Files → Edge Assistant Bench → PhoneItems (32 stand-in items otherwise). Then the **rendered slice**.
 5. **Full level sweep:** about 2.5 hours. Expect 64k, and maybe 32k, to be killed; reopen and Resume each time.
 6. **Base Gemma full sweep:** once per new device, iOS or runtime version.
 7. **Sustained 20 min**, then **Battery hour** and **Battery hour, control** on the same day, then **Idle resident**.

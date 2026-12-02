@@ -27,13 +27,13 @@ import statistics
 from collections import Counter, defaultdict
 from pathlib import Path
 
-# tinyagent-bench's references (policy.DEFAULT_REFERENCES; literal so this module stays import-free).
+# Edge Assistant Bench's references (policy.DEFAULT_REFERENCES; literal so this module stays import-free).
 DEFAULT_REFERENCES = ("Gemma-Wisp", "gemma-4-E4B-it-oQ4e-mtp")
 REFERENCE_ALIASES = {"gemma-4-E4B-it-r5-step-01800-oQ4e-mtp": "Gemma-Wisp"}
 BOOT_REPS = 2000
 PERM_REPS = 10000
 _RNG_SEED = 20261118
-# Above this share of excluded (engine_error) trials a model's run is invalid (tinyagent-bench §9 P0.6).
+# Above this share of excluded (engine_error) trials a model's run is invalid (Edge Assistant Bench §9 P0.6).
 EXCLUDED_WARN = 0.02
 
 
@@ -385,9 +385,9 @@ def render(rows: list[dict], *, failures: int = 15, per_case_latency: bool = Tru
     def row(label, cells):
         lines.append(f"{label:<22}" + "".join(f"{c:>{w}}" for c in cells))
 
-    lines.append("tinyagent-bench · CLOUD REFERENCE SCORECARD (OpenRouter, public dev split; a separate kind of result: "
+    lines.append("Edge Assistant Bench · CLOUD REFERENCE SCORECARD (OpenRouter, public dev split; a separate kind of result: "
                  "never ranked with local models or pooled into their statistics)" if cloud_run else
-                 "tinyagent-bench · TOOLBENCH SCORECARD (per trial; consistent = case passed every trial)")
+                 "Edge Assistant Bench · TOOLBENCH SCORECARD (per trial; consistent = case passed every trial)")
     row("", [_short(m) for m in models])
     row("pass", [f"{_pct(s[m]['pass'], s[m]['trials'])} ({s[m]['pass']}/{s[m]['trials']})" for m in models])
     row("pass 95% CI (cases)", [_fmt_ci(s[m]["pass_ci"]) for m in models])
@@ -542,7 +542,7 @@ def _paired_sections(ref_rows: list[dict], rows: list[dict], models: list[str], 
     """PAIRED vs each reference: every model in `rows` against the reference's
     rows in `ref_rows` (the same run, or a pinned baseline run), within one
     thinking variant, plus the gap between two references (what tuning adds).
-    References: `references`, else tinyagent-bench's defaults present, else the first model."""
+    References: `references`, else Edge Assistant Bench's defaults present, else the first model."""
     ref_labels = list(dict.fromkeys(r["model"] for r in ref_rows))
     names = [r for r in (list(references) or list(DEFAULT_REFERENCES))
              if any(_base(m) == REFERENCE_ALIASES.get(r, r) for m in ref_labels)]

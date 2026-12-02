@@ -1,8 +1,8 @@
 """Import the iPhone runner's export into the perf store (spec 04 §2.10; 10 §8.2).
 
-    python -m edat.perf.iphone_import <EDAT-<run_id>.zip | folder> --store <dir> [--force]
+    python -m edat.perf.iphone_import <edge-assistant-bench-<run_id>.zip | folder> --store <dir> [--force]
 
-The export (``EDAT-<run_id>.zip``, or its unzipped folder) holds ``run-<run_id>.json``
+The export (``edge-assistant-bench-<run_id>.zip``, or its unzipped folder) holds ``run-<run_id>.json``
 (the ``edat.perf/1.0`` record), ``mem-<run_id>.jsonl``, optionally
 ``phone-<run_id>.jsonl``, and ``manifest-<run_id>.json`` (``edat.export-manifest/1``:
 each file's name, sha256 and bytes). The importer:
@@ -129,7 +129,7 @@ def _old_shape(root: Path) -> bool:
 
 def _old_shape_error() -> ImportRejected:
     return ImportRejected(f"this export is in the older {OLD_SCHEMA} shape; the iPhone app must export "
-                          f"{C.PERF_SCHEMA} (update the EDAT iPhone runner and export the run again)")
+                          f"{C.PERF_SCHEMA} (update the Edge Assistant Bench iPhone runner and export the run again)")
 
 
 def find_manifest(root: Path) -> Path:
@@ -261,8 +261,8 @@ def _ensure(p: Path) -> Path:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m edat.perf.iphone_import",
-                                 description="Import an EDAT iPhone export (zip or folder) into the perf store.")
-    ap.add_argument("export", type=Path, help="EDAT-<run_id>.zip or its folder")
+                                 description="Import an Edge Assistant Bench iPhone export (zip or folder) into the perf store.")
+    ap.add_argument("export", type=Path, help="edge-assistant-bench-<run_id>.zip or its folder")
     ap.add_argument("--store", type=Path, required=True, help="the results store root")
     ap.add_argument("--force", action="store_true", help="replace an existing run with the same run_id")
     args = ap.parse_args(argv)

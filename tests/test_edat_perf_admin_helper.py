@@ -1,4 +1,4 @@
-"""Tests for the EDAT admin helper and its client. Fakes only: nothing here runs a command or needs root."""
+"""Tests for the Edge Assistant Bench admin helper and its client. Fakes only: nothing here runs a command or needs root."""
 from __future__ import annotations
 
 import importlib.util

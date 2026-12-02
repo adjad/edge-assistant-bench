@@ -1,5 +1,5 @@
 {
-  "_about": "tinyagent-bench: each model's author-recommended sampling, sent identically on every request of its entries (policy 'author', the default for comparisons). Keys per model: params (temperature, top_p, top_k, min_p, presence_penalty, frequency_penalty, repetition_penalty, repeat_penalty), source (where the numbers come from), verified (true once checked against the published card). A comparison refuses a model with no entry here. Add a candidate's entry from its model card before running it.",
+  "_about": "Edge Assistant Bench: each model's author-recommended sampling, sent identically on every request of its entries (policy 'author', the default for comparisons). Keys per model: params (temperature, top_p, top_k, min_p, presence_penalty, frequency_penalty, repetition_penalty, repeat_penalty), source (where the numbers come from), verified (true once checked against the published card). A comparison refuses a model with no entry here. Add a candidate's entry from its model card before running it.",
   "gemma-4-E4B-it-oQ4e-mtp": {
     "params": {
       "temperature": 1.0,
@@ -32,12 +32,12 @@
   },
   "anthropic/claude-haiku-5.5": {
     "params": {},
-    "source": "accepts no temperature or top_p on OpenRouter (tinyagent-bench decision 2026-11-18); provider default",
+    "source": "accepts no temperature or top_p on OpenRouter (Edge Assistant Bench decision 2026-11-18); provider default",
     "verified": false
   },
   "openai/gpt-6-luna": {
     "params": {},
-    "source": "accepts no temperature or top_p on OpenRouter (tinyagent-bench decision 2026-11-18); provider default",
+    "source": "accepts no temperature or top_p on OpenRouter (Edge Assistant Bench decision 2026-11-18); provider default",
     "verified": false
   },
   "google/gemini-4-argon": {

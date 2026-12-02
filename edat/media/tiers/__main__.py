@@ -10,7 +10,7 @@ from edat.media import tiers as T
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m edat.media.tiers",
-                                 description="tinyagent-bench media tiers: core, extended, full")
+                                 description="Edge Assistant Bench media tiers: core, extended, full")
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name, help_ in (("plan", "counts, intervals and hours per model for a tier"),
                         ("select", "the tier's item selection as JSON"),

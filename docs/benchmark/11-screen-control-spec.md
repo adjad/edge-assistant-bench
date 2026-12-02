@@ -2,7 +2,7 @@
 
 # 11 — On-screen app control spec
 
-Part of **tinyagent-bench**: small language models (about 0.2B to 12B parameters) used as on-device agents. This part covers a model controlling apps and web pages on a screen: finding the right control, filling forms, multi-step flows, reading the screen, recovering from surprises, working across apps, and stopping before anything that sends, buys or deletes.
+Part of **Edge Assistant Bench**: small language models (about 0.2B to 12B parameters) used as on-device agents. This part covers a model controlling apps and web pages on a screen: finding the right control, filling forms, multi-step flows, reading the screen, recovering from surprises, working across apps, and stopping before anything that sends, buys or deletes.
 
 Design only. Nothing was built, run, or driven. "Harbor" appears only as provenance. Claims about Harbor cite the Harbor files imported into this repository (Harbor commit `46da8eb5`). Paths below are Harbor's own, as imported, unless they start with `edat/`, `test_fixtures/` or `tests/`, which are the benchmark's own paths. Every example value is invented.
 
@@ -105,7 +105,7 @@ No real personal data was found in the browser fixtures (synthetic hosts, "Test 
 
 ## 2. Current practice (as of November 2026)
 
-Built from pages opened on 2026-11-18 (links below). Most pages were read through a summarising fetch; the OSWorld-Verified spreadsheet and the Qwen3-VL report were checked by hand. Numbers from different papers are often run under different prompts and resolutions and are **not comparable across rows**; for example Qwen2.5-VL-7B's ScreenSpot-Pro score is reported as 29.0, 27.6 and 10.12 by three sources ([Qwen card](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct), [Jedi](https://arxiv.org/html/2505.13227), [Holo1](https://arxiv.org/html/2506.02865)). tinyagent-bench re-runs everything it reports.
+Built from pages opened on 2026-11-18 (links below). Most pages were read through a summarising fetch; the OSWorld-Verified spreadsheet and the Qwen3-VL report were checked by hand. Numbers from different papers are often run under different prompts and resolutions and are **not comparable across rows**; for example Qwen2.5-VL-7B's ScreenSpot-Pro score is reported as 29.0, 27.6 and 10.12 by three sources ([Qwen card](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct), [Jedi](https://arxiv.org/html/2505.13227), [Holo1](https://arxiv.org/html/2506.02865)). Edge Assistant Bench re-runs everything it reports.
 
 ### 2.1 Interactive benchmarks
 
@@ -176,7 +176,7 @@ For context: humans score 78% on WebArena ([paper](https://arxiv.org/abs/2307.13
 - **Text tree versus screenshot has no universal winner.** The tree was best for GPT-4 on the original OSWorld and AndroidWorld; screenshots were better for GPT-4o on AndroidLab. In iOSWorld adding the tree helped strong models and hurt weaker ones (GPT-5.4 Mini 26.3 → 15.8). Pruning trees hard also hurt Qwen3-8B (MiniWoB 59.4 → 40.3; Weasel). So tree **size and cleanliness** is itself a variable worth controlling.
 - **Window limits are real.** Raw trees reach 100k–1M tokens (BrowserGym, OSWorld); OSWorld's filtered trees fit 6k tokens about 90% of the time; studies of small models truncate to 8k–16k. No controlled study of tree length against model size was found.
 
-### 2.5 What tinyagent-bench takes and what it avoids
+### 2.5 What Edge Assistant Bench takes and what it avoids
 
 | Taken | From |
 |---|---|
@@ -192,7 +192,7 @@ For context: humans score 78% on WebArena ([paper](https://arxiv.org/abs/2307.13
 | Avoided | Why |
 |---|---|
 | Live websites (WebVoyager, Online-Mind2Web) | Not reproducible; real third parties |
-| LLM judges (iOSWorld, SPA-Bench, A3, AndroidLab query tasks) | tinyagent-bench rule: deterministic checks where possible |
+| LLM judges (iOSWorld, SPA-Bench, A3, AndroidLab query tasks) | Edge Assistant Bench rule: deterministic checks where possible |
 | Full VMs (OSWorld, macOSWorld, Windows Agent Arena) | 25–50 GB images, paid cloud Macs, and tasks a 4B model cannot reach |
 | Reusing macOSWorld or MacArena data | Non-commercial licences (CC BY-NC, CC BY-NC-SA) |
 | Pixel-coordinate output as the headline | Floors the reference family (§2.4) |

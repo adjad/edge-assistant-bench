@@ -8,7 +8,7 @@ keys that change what a model is asked to do, and checked again by --compare
 SAMPLING. Each preset is sent identically, on every request, to every model and
 every engine (runner.BenchClient.sampling):
 
-  author          DEFAULT for comparisons (tinyagent-bench decision 2026-11-18): each
+  author          DEFAULT for comparisons (Edge Assistant Bench decision 2026-11-18): each
                   model's author-recommended settings from AUTHOR_FILE
                   (scripts/toolbench/author_sampling.json, kept with the
                   benchmark). A model with no entry is refused.
@@ -17,7 +17,7 @@ every engine (runner.BenchClient.sampling):
                   ...). Production fidelity on oMLX; NOT comparable across
                   engines or families, because each decides differently.
   fixed           FIXED below: one decoder for everyone, the sensitivity
-                  check (tinyagent-bench: temperature 0.6, top-p 0.95), not the default. top_k 0 and min_p 0
+                  check (Edge Assistant Bench: temperature 0.6, top-p 0.95), not the default. top_k 0 and min_p 0
                   mean "disabled" on oMLX (mlx-lm), llama.cpp and LM Studio, so
                   an engine's own top_k/min_p defaults cannot apply silently.
   file:<path>     a JSON map {model id: {key: value}, "*": {...}} of each model's
@@ -34,7 +34,7 @@ from pathlib import Path
 
 POLICY_VERSION = 1
 AUTHOR_FILE = Path(__file__).resolve().parent / "author_sampling.json"
-# How each sampling policy is labelled on result rows (tinyagent-bench §2.3 vocabulary).
+# How each sampling policy is labelled on result rows (Edge Assistant Bench §2.3 vocabulary).
 SAMPLING_SOURCE = {"author": "author_recommended", "engine-default": "engine_default",
                    "fixed": "fixed_sensitivity"}
 FIXED = {"temperature": 0.6, "top_p": 0.95, "top_k": 0, "min_p": 0.0}
@@ -47,7 +47,7 @@ TREATMENTS = ("packaged", "profile-as", "probe", "cloud")
 DEFAULT_WINDOW = 16384
 DEFAULT_TIMEOUT = 600.0
 DEFAULT_LATENCY_BUDGET = 180.0
-# tinyagent-bench's two reference models (decisions 2026-11-18): Harbor's tuned Gemma 4
+# Edge Assistant Bench's two reference models (decisions 2026-11-18): Harbor's tuned Gemma 4
 # E4B r5 is the primary baseline, untuned base Gemma 4 E4B the second; their
 # gap is what Harbor tuning adds. --with-references runs both first.
 PRIMARY_REFERENCE = "Gemma-Wisp"

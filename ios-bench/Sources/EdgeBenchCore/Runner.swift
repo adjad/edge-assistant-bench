@@ -771,7 +771,7 @@ public actor BenchRunner {
         guard let balloon = deps.balloon else { return UnitOutcome(status: "error") }
         if await isAnythingLoaded() { await deps.generator.unload(); loadedModel = nil }
         try inflight(unit, m, sampleID: sampleID, attempt: attempt, phase: "balloon", sample: nil)
-        push(phase: "balloon", message: "Allocating until iOS ends the app. Open tinyagent-bench again afterwards.")
+        push(phase: "balloon", message: "Allocating until iOS ends the app. Open Edge Assistant Bench again afterwards.")
         let step = 64 << 20
         // Never more than the phone's RAM (the Simulator has no jetsam limit).
         let cap = ProcessInfo.processInfo.physicalMemory

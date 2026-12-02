@@ -3,7 +3,7 @@ import Foundation
 /// Builds the run's export (spec 04 §2.10): `run-<run_id>.json` (the `edat.perf/1.0` record),
 /// `mem-<run_id>.jsonl` (the footprint log), `phone-<run_id>.jsonl` (phone-item results, when
 /// the run had any) and `manifest-<run_id>.json` (each file's sha256), zipped as
-/// `tinyagent-bench-<run_id>.zip`. Raw samples only: statistics, cells and verdicts are the Mac aggregator's.
+/// `edge-assistant-bench-<run_id>.zip`. Raw samples only: statistics, cells and verdicts are the Mac aggregator's.
 public enum RunExporter {
     nonisolated(unsafe) static let iso: ISO8601DateFormatter = {
         let f = ISO8601DateFormatter()
@@ -109,13 +109,13 @@ public enum RunExporter {
         try JSONEncoder.pretty.encode(record(manifest: manifest, store: store))
     }
 
-    public static func zipName(_ runID: String) -> String { "\(EDAT.benchmarkName)-\(runID).zip" }
+    public static func zipName(_ runID: String) -> String { "\(EDAT.exportFolderName)-\(runID).zip" }
 
     /// Writes the export folder and its zip into `exportsRoot`; returns the zip.
     public static func export(runID: String, store: RunStore, to exportsRoot: URL) throws -> URL {
         let m = try store.manifest(runID)
         let fm = FileManager.default
-        let folder = exportsRoot.appendingPathComponent("\(EDAT.benchmarkName)-\(runID)", isDirectory: true)
+        let folder = exportsRoot.appendingPathComponent("\(EDAT.exportFolderName)-\(runID)", isDirectory: true)
         if fm.fileExists(atPath: folder.path) { try fm.removeItem(at: folder) }
         try fm.createDirectory(at: folder, withIntermediateDirectories: true)
         var files: [(String, Data)] = [("run-\(runID).json", try recordData(manifest: m, store: store))]

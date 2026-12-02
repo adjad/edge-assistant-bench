@@ -1,6 +1,6 @@
-# tinyagent-bench results record
+# Edge Assistant Bench results record
 
-The one record every tinyagent-bench test tier writes, the run directory it lives in, and
+The one record every Edge Assistant Bench test tier writes, the run directory it lives in, and
 the rules the results store applies when it reads, merges, aggregates and
 exports results.
 
@@ -20,7 +20,7 @@ Status: draft 2, 2026-11-18. It reconciles spec 02 (§2.3, §3.14–3.16, §4.4,
 §12 lists what is registered but still moving.
 
 Identifiers keep the `edat` prefix (`edat.result/1.0`, `edat/results/`); the
-benchmark's reader-facing name is tinyagent-bench.
+benchmark's reader-facing name is Edge Assistant Bench.
 
 ## 1. The model in one screen
 
@@ -58,10 +58,10 @@ a reader would expect to be filled carries a reason (`raw_reason`, `device_reaso
 | `runtime` | object | `{name, version, backend?, commit?}`, e.g. `{"name": "omlx", "version": "0.7.3"}`, `{"name": "mlx-swift"}`, `{"name": "openrouter"}`, `{"name": "stub"}` |
 | `device` | object \| null | `{id, class, ram_bytes, os, model_id?, soc?, os_build?}`. `null` only for cloud rows, with `device_reason: "cloud"` |
 | `settings` | object | §2.2 |
-| `harness_commit` | hex, 7–40 | The tinyagent-bench commit that produced the record. `harness_dirty` (optional bool) says whether the tree had changes |
+| `harness_commit` | hex, 7–40 | The Edge Assistant Bench commit that produced the record. `harness_dirty` (optional bool) says whether the tree had changes |
 | `started_at` | ISO 8601 UTC with `Z` | When the trial started |
 | `case_id` | string | Stable case id. Perf uses `<test>/<level_tokens>`; fit verdicts use `fit/16gb_mac` and `fit/iphone_air` |
-| `split` | `dev` \| `heldout` \| `public_dataset` | tinyagent-bench split. `heldout` records never leave the private store (§7) |
+| `split` | `dev` \| `heldout` \| `public_dataset` | Edge Assistant Bench split. `heldout` records never leave the private store (§7) |
 | `trial` | int ≥ 1 | 1–3 in routine runs. Perf maps `rep` to `trial` |
 | `status` | enum | §3 |
 | `status_detail` | string, optional | The tier's own status word, kept verbatim (e.g. `oom_killed_at_load`) |
@@ -185,7 +185,7 @@ attachment. A sample's `load` block (`t_load_start_ns`, `t_ready_ns`,
 `t_first_token_possible_ns`) becomes `load_s` and `load_to_first_token_s`.
 
 **The iPhone runner's export.** `convert perf` also reads
-`tinyagent-bench-<run_id>.zip` (or the folder it unpacks to):
+`edge-assistant-bench-<run_id>.zip` (or the folder it unpacks to):
 
 - exactly one `manifest-<run_id>.json` (`edat.export-manifest/1`,
   `record_schema: edat.perf/1.0`) listing each file with its sha256 and size;
@@ -488,9 +488,9 @@ field, or a removed field needs a new version id.
    under `raw/`.
 7. **Perf** keeps `edat.perf/1.0` as a run attachment and also writes per-sample and
    per-verdict records (§4.2), so every tier reads through one store.
-8. **`split`** takes tinyagent-bench's `dev` / `heldout` / `public_dataset`. Toolbench's own
+8. **`split`** takes Edge Assistant Bench's `dev` / `heldout` / `public_dataset`. Toolbench's own
    `gate` / `dev` / `voice` goes to `facets.source_split`. **Toolbench's `gate` is
-   Harbor's training hold-out, not tinyagent-bench's held-out split**; every imported Toolbench
+   Harbor's training hold-out, not Edge Assistant Bench's held-out split**; every imported Toolbench
    case is public and therefore `dev`.
 9. **Changed:** `status` is one shared vocabulary (§3) instead of each tier's own.
 
@@ -506,7 +506,7 @@ field, or a removed field needs a new version id.
 | D6 | quantisation | 04 `quant {scheme, bits, group_size, mixed}`; Toolbench `quantization` string; 08 `quantisation` string | 04's object |
 | D7 | start time | 04 `started_utc` (ISO); 08 `date` (date only); Toolbench `started` (epoch seconds) | `started_at`, ISO 8601 UTC with `Z` |
 | D8 | memory units | 04 bytes (`footprint_peak_bytes`); iPhone export MiB (`peak_MiB`, `loaded_MiB`); 06 GB | Bytes in records; the site converts |
-| D9 | iPhone export schema | 10 §8.3 `edgebench.run/0.1` and `edgebench.perf/0.1`, cells pre-aggregated; 04 `edat.perf/1.0` with raw samples | `edat.perf/1.0`. The runner now exports `edat.perf/1.0` with samples inside `tinyagent-bench-<run_id>.zip` and an `edat.export-manifest/1`; the store reads it (§4.2) |
+| D9 | iPhone export schema | 10 §8.3 `edgebench.run/0.1` and `edgebench.perf/0.1`, cells pre-aggregated; 04 `edat.perf/1.0` with raw samples | `edat.perf/1.0`. The runner now exports `edat.perf/1.0` with samples inside `edge-assistant-bench-<run_id>.zip` and an `edat.export-manifest/1`; the store reads it (§4.2) |
 | D10 | failure statuses | 04 (`oom_killed`, `not_run_above_oom`, `exceeds_native_window`, …); 10 (`killed`, `skipped_after_oom`, `ok_memory_warning`, `invalid_not_on_battery`); 06 (`ok`, `oom`, `not_run`, `failed`, `no_variant`, `nofit`) | One vocabulary (§3) plus `status_detail` |
 | D11 | fit verdict | 04 four values (+ `not_applicable` for cloud); 08 `fits_16gb: bool`; 06 `run.fit.verdict` and status `nofit`; 10 `fits` empty | 04's values |
 | D12 | device | 04 `device.class` (`mac-ref`), `ram_bytes`; 08 `{model, chip, memory_gb, arch, os}`; 06 slug ids (`mac24`), `ram` in GB | `device.id` slug + `class` + `ram_bytes` |
@@ -567,7 +567,7 @@ python -m edat.results convert perf run-<run_id>.json --board-version 2027.1 --d
 ```
 
 ```bash
-python -m edat.results convert perf tinyagent-bench-<run_id>.zip --board-version 2027.1 --device-id iphone-ref
+python -m edat.results convert perf edge-assistant-bench-<run_id>.zip --board-version 2027.1 --device-id iphone-ref
 ```
 
 ```bash

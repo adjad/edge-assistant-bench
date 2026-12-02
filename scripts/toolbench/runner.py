@@ -564,7 +564,7 @@ def bench_client_class(engine: str | None = None):
             from service.agent.loop import _clean_tool_name
             step["content"] = message.get("content") or ""
             step["reasoning_chars"] = len(message.get("reasoning_content") or "")
-            # Raw output kept for audit (tinyagent-bench P0.2): the reasoning text, and on
+            # Raw output kept for audit (Edge Assistant Bench P0.2): the reasoning text, and on
             # the run's rows the full content, which for the last step is the
             # model's answer BEFORE the loop's rewrites (markup strip, claim
             # verification).

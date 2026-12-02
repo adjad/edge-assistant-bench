@@ -1,4 +1,4 @@
-;; tinyagent-bench sidekick sandbox profile, version edat-sidekick-sb/2 (spec 12 §3.4, layer 3).
+;; Edge Assistant Bench sidekick sandbox profile, version edat-sidekick-sb/2 (spec 12 §3.4, layer 3).
 ;;
 ;; Deny by default. Model-written code and commands may:
 ;;   * read the system (not /usr/local, no device but null, zero, random, urandom and their own

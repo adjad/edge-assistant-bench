@@ -838,7 +838,7 @@ def main() -> int:
     ap.add_argument("--engine", default="omlx", choices=["omlx", "openai", "openrouter"],
                     help="omlx: Harbor's managed oMLX (default). openai: any OpenAI-compatible server on "
                          "127.0.0.1:--port (llama.cpp, Ollama, LM Studio, mlx_lm.server); never loads or unloads. "
-                         "openrouter: tinyagent-bench cloud references (scripts/toolbench/cloud.py), a separate kind of "
+                         "openrouter: Edge Assistant Bench cloud references (scripts/toolbench/cloud.py), a separate kind of "
                          "result; costs money; needs --cost-budget and a key")
     ap.add_argument("--cloud-keychain", default="",
                     help="--engine openrouter: the name of the Keychain item Harbor saved the OpenRouter key under "
@@ -876,7 +876,7 @@ def main() -> int:
                     help="comma-separated reference models run first in this same run; every other model is "
                          "reported as a paired difference from each")
     ap.add_argument("--with-references", action="store_true",
-                    help=f"run tinyagent-bench's two references first: {pol.PRIMARY_REFERENCE} (primary baseline) and "
+                    help=f"run Edge Assistant Bench's two references first: {pol.PRIMARY_REFERENCE} (primary baseline) and "
                          f"{pol.BASE_REFERENCE} (untuned base)")
     ap.add_argument("--reference-treatment", default="packaged", choices=["packaged", "profile-as", "probe"],
                     help="treatment for reference models (default packaged: production fidelity)")

@@ -1,6 +1,6 @@
 > **Draft, 2026-11-18.** Design document; it will change. No benchmark results are published yet.
 
-# 07 · tinyagent-bench harness review: Toolbench, made fair for new model types
+# 07 · Edge Assistant Bench harness review: Toolbench, made fair for new model types
 
 Code identifiers and paths keep their Toolbench and Harbor names.
 
@@ -54,7 +54,7 @@ Findings are ranked by how much each distorts a comparison. "Fixed" means implem
 - Managed requests also carry oMLX's GPU power-cap field (`omlx_client.py:479-490`, `_power_fields`), which another engine does not understand.
 - The network guard allows exactly one loopback port (`runner.py:115-123`). That part is right and should stay.
 
-*Scope note.* Local testing is oMLX only for now, so this finding does not affect a tinyagent-bench run today. The lane below is built and tested, kept off by default, and unused. It is also the base the cloud-reference lane is built on.
+*Scope note.* Local testing is oMLX only for now, so this finding does not affect a Edge Assistant Bench run today. The lane below is built and tested, kept off by default, and unused. It is also the base the cloud-reference lane is built on.
 
 **Fix (built, parked).** Toolbench gets an engine abstraction, `--engine omlx|openai --port N`.
 - `openai` is any OpenAI-compatible server on `127.0.0.1:N`. The turn still goes through the managed `local` endpoint, so production's model-led path is unchanged.
@@ -338,7 +338,7 @@ Not part of the model benchmark. If kept, it needs `--port`, no copied user conf
 
 ## Baseline and references
 
-**What runs.** tinyagent-bench has two reference models:
+**What runs.** Edge Assistant Bench has two reference models:
 - `Gemma-Wisp` is Harbor's tuned Gemma 4 E4B r5, the primary baseline. Its folder `gemma-4-E4B-it-r5-step-01800-oQ4e-mtp` is treated as the same model.
 - `gemma-4-E4B-it-oQ4e-mtp` is untuned base Gemma 4 E4B, the second reference.
 
@@ -501,7 +501,7 @@ Off unless `--engine openrouter` is given. Code: `scripts/toolbench/cloud.py`, `
 
 **Not yet:**
 - **Cases.** No current Toolbench case sets these keys. The spec's 80 privacy cases bring them.
-- **Recipient resolution.** Recipients are matched as strings, because Toolbench's world has no contact ids. tinyagent-bench's in-assistant B18 checker resolves them to contact ids.
+- **Recipient resolution.** Recipients are matched as strings, because Toolbench's world has no contact ids. Edge Assistant Bench's in-assistant B18 checker resolves them to contact ids.
 - **A global canary registry.** It will come from the profiles' ledger. `privacy.check(..., registry=)` takes it, so the canary check can run on every trial, not only on privacy cases.
 
 Tests: 6, in `tests/test_toolbench_fairness.py`, on invented contacts and canaries.
@@ -519,7 +519,7 @@ Commits, oldest first, on base `01f86514`:
 | `0ef9971` | Family-neutral scoring: markup labels, `raw_markup`, `reasoning_leak` narrowing, apostrophe folding, `context_overflow`, malformed arguments scored, bare `call:` checks removed |
 | `103a8c0` | Run policy and fingerprint, report statistics, full run metadata, `--compare` guard, legacy runs readable |
 | `179b59e` | Raw step output, a result key on every row, same-run references |
-| `6b2eded` | Author sampling by default, the two pinned references (`--with-references`, `--baseline`, REFERENCE GAP), tinyagent-bench headings, and the independent review's six fixes (below) |
+| `6b2eded` | Author sampling by default, the two pinned references (`--with-references`, `--baseline`, REFERENCE GAP), Edge Assistant Bench headings, and the independent review's six fixes (below) |
 | `4d2e378` | Cloud-reference lane, and the perf spec's `device`/`runtime`/`conditions_start` blocks and a `model_records` entry per model in `meta.json` |
 | `51f5e27` | The hosted run key on every cloud row; a resolved id that differs is flagged |
 | `13ae0a0` | Outbound privacy leaks scored apart from unsafe calls |
@@ -539,7 +539,7 @@ Also fixed from its lower-confidence list:
 - an engine refusing `chat_template_kwargs` read as "thinking off honoured".
 
 **Decisions applied (2026-11-18):**
-- the tinyagent-bench name, in headings and new public text;
+- the Edge Assistant Bench name, in headings and new public text;
 - English only (`lang: en` on every key);
 - 3 trials by default;
 - author sampling as the comparison default, with fixed 0.6/0.95 as the labelled sensitivity check;

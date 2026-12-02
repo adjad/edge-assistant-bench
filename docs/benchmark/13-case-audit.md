@@ -152,5 +152,5 @@ Limits that affect the counts:
 
 1. When a request is under-specified, should the gate reward a clarifying question? Toolbench mostly expects action, while the tool descriptions often say to ask. The answer settles about 8 cases at once.
 2. Should host-refused tools stay in the gate as a measure of the host, or leave the model benchmark? This report assumes they leave.
-3. Should future blind audits include Harbor's system prompt? It is what a model really sees, but tinyagent-bench is meant to test general capability.
+3. Should future blind audits include Harbor's system prompt? It is what a model really sees, but Edge Assistant Bench is meant to test general capability.
 4. Should the dev and voice splits be audited again with the system prompt and with repeated runs? That would tighten the agreement figure for those splits.

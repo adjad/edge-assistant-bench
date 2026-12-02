@@ -1,4 +1,4 @@
-"""tinyagent-bench cloud-reference lane (OpenRouter) against a local stub only.
+"""Edge Assistant Bench cloud-reference lane (OpenRouter) against a local stub only.
 
 Every OpenRouter response here comes from an in-memory stub
 (httpx.MockTransport): no socket is opened (a no_network fixture fails any

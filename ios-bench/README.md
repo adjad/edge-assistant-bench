@@ -1,6 +1,6 @@
-# tinyagent-bench for iPhone
+# Edge Assistant Bench for iPhone
 
-The iPhone runner of tinyagent-bench (formerly EDAT, Edge Device Agentic Testing). It runs the benchmark's on-device
+The iPhone runner of Edge Assistant Bench (formerly EDAT, Edge Device Agentic Testing). It runs the benchmark's on-device
 measurements and exports raw samples in the Mac runs' format: one `edat.perf/1.0` record per run
 (spec 04 §2–§3; no cells or verdicts, the Mac aggregator computes those), plus
 `edat-phone-result/v1` lines for the phone parity items (spec 02 §6). Design, numbers to expect
@@ -73,7 +73,7 @@ then installs with the default (~3 GB) limit and records that.
 
 ## Models, packs and items
 
-Over USB: Finder → the iPhone → Files → drag onto **tinyagent-bench**. Model folders go to `Models`, prompt
+Over USB: Finder → the iPhone → Files → drag onto **Edge Assistant Bench**. Model folders go to `Models`, prompt
 packs (`edat.prompt-pack/0.1` JSON) to `Packs`, phone items (`edat-phone-item/v1` JSONL plus its
 `.manifest.json`) to `PhoneItems`. The Models screen lists each folder with its role (baseline
 Gemma-Wisp, reference base Gemma 4 E4B, or a `-iphone` fallback variant) and can verify every
@@ -81,6 +81,6 @@ file's SHA-256 against `Resources/known-models.json`.
 
 ## Export
 
-Results → run → Export writes `Exports/tinyagent-bench-<run_id>/` (`run-<id>.json`, `mem-<id>.jsonl`,
-`phone-<id>.jsonl`, `manifest-<id>.json` with each file's sha256) and `tinyagent-bench-<run_id>.zip`, which the
+Results → run → Export writes `Exports/edge-assistant-bench-<run_id>/` (`run-<id>.json`, `mem-<id>.jsonl`,
+`phone-<id>.jsonl`, `manifest-<id>.json` with each file's sha256) and `edge-assistant-bench-<run_id>.zip`, which the
 share sheet offers.

@@ -147,6 +147,7 @@ class StreamState:
     usage: dict | None = None
     chunks: list[dict] = field(default_factory=list)
     first_token_at: float | None = None
+    first_visible_at: float | None = None      # first answer text or tool-call delta, not reasoning
     top: dict = field(default_factory=dict)   # model, provider, id from the first chunk that has them
 
 
@@ -198,11 +199,25 @@ def accumulate_stream(lines: Iterator[str], *, now: Callable[[], float],
                         slot["arguments"] = (slot["arguments"] if isinstance(slot["arguments"], str) else "") \
                             + fn["arguments"]
                 got = True
-            if got and st.first_token_at is None:
-                st.first_token_at = now()
+            first = got and st.first_token_at is None
+            visible = st.first_visible_at is None and bool(delta.get("tool_calls") or _visible_so_far(st.text))
+            if first or visible:
+                t = now()                              # one clock read per chunk
+                if first:
+                    st.first_token_at = t
+                if visible:
+                    st.first_visible_at = t
             if choice.get("finish_reason"):
                 st.finish_reason = choice["finish_reason"]
     return st
+
+
+def _visible_so_far(text: list[str]) -> bool:
+    """Answer text has started: content that is not (still) inside a leading <think> block."""
+    t = "".join(text).lstrip()
+    if t.startswith("<think>"):
+        return bool(t.partition("</think>")[2].strip())
+    return bool(t)
 
 
 def stream_result(st: StreamState) -> tuple[str, list[ToolCall], str, str | None, Usage]:
@@ -262,6 +277,8 @@ def run_request(*, transport: Transport, url: str, headers: dict, payload: dict,
     t1 = now()
     text, calls, reasoning, finish, usage = stream_result(st)
     ttft = (st.first_token_at - t0) if st.first_token_at is not None else None
+    visible = (st.first_visible_at - t0) if st.first_visible_at is not None else None
     return ChatResult(text=text, tool_calls=calls, reasoning=reasoning, finish_reason=finish,
-                      usage=usage, timing=Timing(ttft_s=ttft, total_s=t1 - t0), raw=st.chunks,
+                      usage=usage, timing=Timing(ttft_s=ttft, total_s=t1 - t0, first_visible_token_s=visible),
+                      raw=st.chunks,
                       meta=dict(st.top))

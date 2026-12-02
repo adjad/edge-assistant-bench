@@ -177,7 +177,8 @@ def test_omlx_streaming_assembles_calls_reasoning_and_ttft():
     assert t.sent[0]["payload"]["stream_options"] == {"include_usage": True}
     assert [c.arguments for c in r.tool_calls] == [{"location": "Oslo"}, {"location": "Rome"}]
     assert r.reasoning == "hmm " and r.finish_reason == "tool_calls"
-    assert r.timing.ttft_s == pytest.approx(0.5) and r.timing.total_s == pytest.approx(1.0)
+    assert r.timing.ttft_s == pytest.approx(0.5) and r.timing.total_s == pytest.approx(1.5)
+    assert r.timing.first_visible_token_s == pytest.approx(1.0)      # the first tool-call chunk, not the reasoning
     assert r.usage.prompt_tokens == 50 and isinstance(r.raw, list) and len(r.raw) == 7
 
 

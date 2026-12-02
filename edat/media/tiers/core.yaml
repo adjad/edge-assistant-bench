@@ -1,4 +1,4 @@
-# tinyagent-bench media tier 1 ("core"): spec 05 §17.7, about 7-8 Mac hours per model.
+# Edge Assistant Bench media tier 1 ("core"): spec 05 §17.7, about 7-8 Mac hours per model.
 # Every count here is a prefix of the same seeded order as extended.yaml and full.yaml,
 # so core items are extended items are full items (§17, nested tiers).
 tier: core
