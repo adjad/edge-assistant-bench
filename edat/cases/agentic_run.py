@@ -1,9 +1,11 @@
 """The routine agentic run on this Mac: both loops, one model resident at a time.
 
-    python -m edat.cases.agentic_run plan      --out OUT [--plan smoke|smoke-long|routine] [--measured DIR]
+    python -m edat.cases.agentic_run plan      --out OUT [--plan smoke|smoke-long|routine|compact] [--measured DIR]
+                                               [--splits dev,heldout]
     python -m edat.cases.agentic_run preflight --out OUT [--engine] [--weights]
-    python -m edat.cases.agentic_run run       --out OUT --plan smoke|smoke-long|routine --board-version V
+    python -m edat.cases.agentic_run run       --out OUT --plan smoke|smoke-long|routine|compact --board-version V
                                                [--splits dev,heldout] [--trials N] [--heldout-trials N]
+                                               [--model ENGINE_ID]
                                                [--lock DIR] [--max-minutes N] [--url URL]
 
 What a run does (docs: edat/cases/RUN_SHEET.md):
@@ -20,6 +22,10 @@ What a run does (docs: edat/cases/RUN_SHEET.md):
   Every record carries `selection` {tier, manifest_sha256, n_items,
   ci95_half_width_pts}; the manifest (the sorted case ids) is written to
   OUT/<plan>/selection.json.
+  `compact` is Edge Assistant Bench's compact core (docs/SCOPE.md): two scored parts, choosing the action
+  (select, abstain, restraint) and multi-step tool use (sequential), a fixed quota per family and split,
+  assistant lane, reference loop only. Its default split is the held-out split; `--splits dev` is the
+  public dry run. `--model` runs it on any local model (default: the two references).
 * **Models.** The two references, tuned first: `Gemma-Wisp r5` then base
   Gemma 4 E4B, each in the thinking mode it ships in (off) with the author's
   sampling (temperature 1.0, top_p 0.95, top_k 64) sent on every request and
@@ -76,6 +82,7 @@ class ModelEntry:
     thinking: bool                    # the mode it ships in
     sampling: dict
     basis: str
+    sampling_source: str = "author_recommended"
 
 
 def references() -> list[ModelEntry]:
@@ -89,9 +96,27 @@ def references() -> list[ModelEntry]:
     return out
 
 
+def model_entry(engine_id: str, *, models=None) -> ModelEntry:
+    """Any local model, in the thinking mode it ships in, with its standard sampling (the sidekick ceiling's
+    model facts). `models` is a scan of the model folder (tests pass their own)."""
+    for m in references():
+        if m.engine_id == engine_id:
+            return m
+    if models is None:
+        from edat.sidekick.ceiling.models import model_dir_from_settings, scan
+        mdir = model_dir_from_settings()
+        models = scan(mdir)[0] if mdir and mdir.is_dir() else []
+    for lm in models:
+        if lm.engine_id == engine_id:
+            e = next(e for e in lm.entries() if e.shipped and e.primary)
+            return ModelEntry(engine_id, lm.label, "candidate", e.thinking, dict(e.profile.sampling),
+                              e.profile.basis, e.profile.source)
+    raise KeyError(f"no model folder for {engine_id!r}")
+
+
 def sampling_for(m: ModelEntry):
     from edat.models.base import Sampling
-    return Sampling(**m.sampling, source="author_recommended")
+    return Sampling(**m.sampling, source=m.sampling_source)
 
 
 # ------------------------------------------------------------------ selection
@@ -146,7 +171,95 @@ def smoke_long_cases() -> list[dict]:
                  if c["family"] == "long_session" and c["lane"] == "assistant")]
 
 
-PLANS = ("smoke", "smoke-long", "routine")
+# ------------------------------------------------------------------ the compact selection
+# Edge Assistant Bench's compact core (docs/SCOPE.md) takes two of its six scored parts from this tier.
+# Every agentic family maps to at most one part; a family in no part is outside the core.
+#   choosing_action: one decision per case (the right tool, no tool, a clarifying question, a refusal or a
+#                    confirmation). Restraint lives here and only here.
+#   multi_step:      sequential calls with values carried forward, to a correct final state.
+# Left out: parallel, mixed, pev and recovery (each mixes choosing, chaining and reading tool results),
+# preferences, memory and long sessions, the neutral lane and the noisy variants. Assistant lane, reference
+# loop only. Inside a family the quota is spread over its sub-types in proportion to their size,
+# `core`-tagged cases first inside a sub-type, then a fixed hash order. Deterministic: the same case files
+# give the same selection.
+COMPACT_PARTS = {
+    "choosing_action": {"select": 60, "abstain": 60, "restraint": 60},
+    "multi_step": {"sequential": 60},
+}
+COMPACT_SPLITS = ("heldout",)                        # the scored split; `--splits dev` is the public dry run
+
+
+def compact_part(case: dict) -> str | None:
+    fam = case.get("family")
+    return next((p for p, fams in COMPACT_PARTS.items() if fam in fams), None)
+
+
+def _compact_eligible(case: dict) -> bool:
+    return case.get("lane") == "assistant" and not case.get("variant_of") and compact_part(case) is not None
+
+
+def _allocate(sizes: dict, total: int) -> dict:
+    """Split `total` over strata in proportion to their sizes (largest remainder; at least one per stratum
+    while the total allows; never more than a stratum holds). Ties break on the stratum key."""
+    keys = sorted(sizes)
+    total = min(total, sum(sizes.values()))
+    if not keys or total <= 0:
+        return {k: 0 for k in keys}
+    n = sum(sizes.values())
+    out = {k: min(sizes[k], 1) if total >= len(keys) else 0 for k in keys}
+    left = total - sum(out.values())
+    while left > 0:
+        room = {k: sizes[k] - out[k] for k in keys if sizes[k] > out[k]}
+        share = {k: left * sizes[k] / n for k in room}
+        floor = {k: min(room[k], int(share[k])) for k in room}
+        if sum(floor.values()) == 0:
+            for k in sorted(room, key=lambda k: (-(share[k] - int(share[k])), k))[:left]:
+                out[k] += 1
+            break
+        for k, v in floor.items():
+            out[k] += v
+        left = total - sum(out.values())
+    return out
+
+
+def _compact_order(case: dict) -> tuple:
+    core = "core" in (case.get("tags") or [])
+    return (not core, hashlib.sha256(f"edge-assistant-bench|compact|{case['id']}".encode()).hexdigest())
+
+
+def compact_cases(split: str) -> list[dict]:
+    """The compact selection of one split (both agentic parts), sorted by id."""
+    from edat.cases.loader import load_split
+    pool = [c for c in load_split(split) if _compact_eligible(c)]
+    out = []
+    for fams in COMPACT_PARTS.values():
+        for fam, quota in fams.items():
+            strata: dict[str, list[dict]] = {}
+            for c in pool:
+                if c["family"] == fam:
+                    strata.setdefault(c.get("sub") or "-", []).append(c)
+            take = _allocate({k: len(v) for k, v in strata.items()}, quota)
+            for k, cs in strata.items():
+                out.extend(sorted(cs, key=_compact_order)[:take[k]])
+    return sorted(out, key=lambda c: c["id"])
+
+
+def compact_counts(cases: list[dict]) -> dict:
+    """Cases per part and per family (for `plan` and the suite)."""
+    out: dict[str, dict] = {}
+    for c in cases:
+        s = out.setdefault(compact_part(c), {"cases": 0, "families": {}})
+        s["cases"] += 1
+        s["families"][c["family"]] = s["families"].get(c["family"], 0) + 1
+    return {k: out[k] for k in COMPACT_PARTS if k in out}
+
+
+def no_column(case: dict) -> bool:
+    """The compact plan runs the reference loop only: no case gets a Harbor-loop trial."""
+    return False
+
+
+PLANS = ("smoke", "smoke-long", "routine", "compact")
 SPLITS = ("dev", "heldout")
 
 
@@ -155,6 +268,8 @@ def select(plan: str, splits: tuple[str, ...] = SPLITS) -> list[dict]:
         return smoke_cases()
     if plan == "smoke-long":
         return smoke_long_cases()
+    if plan == "compact":
+        return [c for split in splits for c in compact_cases(split)]
     if plan != "routine":
         raise ValueError(f"unknown plan {plan!r}")
     out = []
@@ -409,6 +524,10 @@ def run(out: Path, *, plan: str, board_version: str, trials=None, splits: tuple[
         raise rg.GuardError(f"the run's engine URL must be on 127.0.0.1 (the Harbor loop is pinned there), got {base_url}")
     if plan == "routine" and not under_private(out):
         raise rg.GuardError("the routine run includes held-out cases: OUT must be under $EDAT_PRIVATE_DIR")
+    if plan == "compact" and "heldout" in splits and not under_private(out):
+        raise rg.GuardError("this compact run includes held-out cases: OUT must be under $EDAT_PRIVATE_DIR")
+    if plan == "compact":
+        column = column or no_column
     smoke = plan.startswith("smoke")
     trials = trials or (1 if smoke else TRIALS)
     models = models or (references()[:1] if smoke else references())
@@ -542,6 +661,41 @@ def _harbor_applicable():
     return lambda c: loop.unsupported(bind(c, 1)) is None
 
 
+def _splits(ap, value: str | None, plan: str) -> tuple[str, ...]:
+    if value is None:
+        return COMPACT_SPLITS if plan == "compact" else SPLITS
+    splits = tuple(x for x in value.split(",") if x)
+    if not splits or any(x not in SPLITS for x in splits):
+        ap.error(f"--splits takes {', '.join(SPLITS)}")
+    return splits
+
+
+def compact_plan(splits: tuple[str, ...] = COMPACT_SPLITS, *, rates: dict[str, float] | None = None) -> dict:
+    """The compact selection's counts and time per model at one trial (screening) and three (confirm):
+    reference loop only, no Harbor-loop column. No model, no engine."""
+    cases = select("compact", splits)
+    man = manifest(cases, "compact")
+    one = estimate(cases, references()[:1], 1, rates=rates, column=no_column)
+    three = estimate(cases, references()[:1], 3, rates=rates, column=no_column)
+    hours = lambda e: next(iter(e["models"].values()))["total_hours"] if e["models"] else 0.0
+    return {"plan": "compact", "splits": list(splits), "cases": man["n_cases"],
+            "manifest_sha256": man["manifest_sha256"], "parts": compact_counts(cases),
+            "user_turns": sum(user_turns(c) for c in cases),
+            "seconds_per_turn": one["seconds_per_turn"]["reference-loop"], "rates_source": one["rates_source"],
+            "hours_per_model": {"screening_1_trial": hours(one), "confirm_3_trials": hours(three)}}
+
+
+def _plan_compact(splits: tuple[str, ...], measured: Path | None) -> int:
+    from edat.cases.schema import CaseError
+    try:
+        rep = compact_plan(splits, rates=measured_rates(measured) if measured else None)
+    except CaseError as exc:
+        print(f"{exc} (use --splits dev for the public development split)", file=sys.stderr)
+        return 2
+    print(json.dumps(rep, indent=1))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m edat.cases.agentic_run", description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -551,6 +705,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--measured", help="a folder holding timing.jsonl files (OUT, after the smoke steps): "
                                       "re-estimate from measured speed")
     p.add_argument("--detail", action="store_true", help="routine: every suite and split of size (a)")
+    p.add_argument("--splits", default=None, help="compact: heldout (default), dev, or dev,heldout")
     f = sub.add_parser("preflight", help="read-only checks before a run")
     f.add_argument("--out", required=True)
     f.add_argument("--engine", action="store_true", help="also list the engine's models (GET only)")
@@ -563,7 +718,10 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--board-version", required=True)
     r.add_argument("--trials", type=int, help="trials per case (default: 3; 1 for the smoke plans)")
     r.add_argument("--heldout-trials", type=int, help="routine: trials per held-out case, if not --trials")
-    r.add_argument("--splits", default="dev,heldout", help="routine: dev,heldout (default) or dev")
+    r.add_argument("--splits", default=None, help="routine: dev,heldout (default) or dev; "
+                                                   "compact: heldout (default), dev, or dev,heldout")
+    r.add_argument("--model", action="append", default=[],
+                   help="compact: a local model's engine id (repeat for several; default the two references)")
     r.add_argument("--lock", default=LOCK)
     r.add_argument("--max-minutes", type=float)
     r.add_argument("--url", default=DEFAULT_URL, help="the engine, for every call of the run (loopback only)")
@@ -575,6 +733,8 @@ def main(argv: list[str] | None = None) -> int:
         for name, ok, detail in rows:
             print(f"{'ok  ' if ok else 'FAIL'}  {name}" + (f"  ({detail})" if detail else ""))
         return 0 if all(ok for _, ok, _ in rows) else 1
+    if a.cmd == "plan" and a.plan == "compact":
+        return _plan_compact(_splits(ap, a.splits, a.plan), Path(a.measured) if a.measured else None)
     if a.cmd == "plan":
         _isolate(8000)                                  # guards on; no request is sent
         smoke = a.plan.startswith("smoke")
@@ -599,16 +759,17 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"seconds_per_turn": est["seconds_per_turn"], "rates_source": est["rates_source"],
                           "already_recorded": len(done), "sizes": out_rows}, indent=1))
         return 0
-    splits = tuple(x for x in a.splits.split(",") if x)
-    if any(x not in SPLITS for x in splits):
-        ap.error(f"--splits takes {', '.join(SPLITS)}")
+    splits = _splits(ap, a.splits, a.plan)
+    if a.model and a.plan != "compact":
+        ap.error("--model is for the compact plan")
     trials = a.trials
     if a.heldout_trials is not None:
         trials = {"dev": a.trials or TRIALS, "heldout": a.heldout_trials}
     from edat.runtime.run_guard import EXIT, GuardError, RunInterrupted
     try:
+        models = [model_entry(x) for x in a.model] or None
         rep = run(out, plan=a.plan, board_version=a.board_version, trials=trials, splits=splits, lock=a.lock,
-                  max_minutes=a.max_minutes, base_url=a.url, device_id=a.device_id)
+                  max_minutes=a.max_minutes, base_url=a.url, device_id=a.device_id, models=models)
     except GuardError as exc:
         print(f"not started or stopped by the guard: {exc}", file=sys.stderr)
         return 1
