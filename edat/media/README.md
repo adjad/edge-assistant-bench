@@ -1,4 +1,4 @@
-# tinyagent-bench vision and audio tests (`edat/media/`)
+# Edge Assistant Bench vision and audio tests (`edat/media/`)
 
 Design: [05-vision-audio-spec](../../docs/benchmark/05-vision-audio-spec.md), full-coverage
 revision. Scope: English only, no video, no speech output, redistributable data only, and no

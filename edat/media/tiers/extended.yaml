@@ -1,4 +1,4 @@
-# tinyagent-bench media tier 2 ("extended"): spec 05 §17.4, the two references only
+# Edge Assistant Bench media tier 2 ("extended"): spec 05 §17.4, the two references only
 # (about 73 h each at 3 trials). The core is a prefix of every selection here.
 tier: extended
 seed: 20261119

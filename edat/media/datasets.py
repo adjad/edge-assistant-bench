@@ -1,4 +1,4 @@
-"""Download manifests for tinyagent-bench and their fetch script: ``python -m edat.media.datasets``.
+"""Download manifests for Edge Assistant Bench and their fetch script: ``python -m edat.media.datasets``.
 
 Every public set, model, package and font the media spec uses (spec 05 §3.3, §5,
 §7.2) has a manifest in ``test_fixtures/media/datasets/<name>.json`` (schema
@@ -11,7 +11,7 @@ checksum (or ``checksum: none published``), and a status:
 * ``ready``: plain HTTP files, licence verified and redistributable;
 * ``fetch_at_run_time``: may be used on this machine but is never committed
   (unverified licences, third-party screenshots; a project decision);
-* ``needs_loader``: fetched through a loader tinyagent-bench does not ship;
+* ``needs_loader``: fetched through a loader Edge Assistant Bench does not ship;
 * ``blocked_licence``: not used until the licence is confirmed (spec 05 §2.5).
 
 ``summary`` prints file counts and bytes per group and status, and the v1 grand
@@ -248,7 +248,7 @@ def format_summary(s: dict) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="tinyagent-bench media download manifests")
+    ap = argparse.ArgumentParser(description="Edge Assistant Bench media download manifests")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("list")
     ss = sub.add_parser("summary", help="files and bytes per group and status, and the v1 grand total")

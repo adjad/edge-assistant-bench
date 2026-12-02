@@ -1,4 +1,4 @@
-"""tinyagent-bench cloud_reference lane: OpenRouter models run Toolbench's hermetic turn.
+"""Edge Assistant Bench cloud_reference lane: OpenRouter models run Toolbench's hermetic turn.
 
 Off unless `--engine openrouter` is given. A cloud run is its own kind of
 result (kind "cloud_reference"): its own run directory, its own table, never ranked

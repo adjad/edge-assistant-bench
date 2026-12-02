@@ -1,4 +1,4 @@
-"""The EDAT performance aggregator: an ``edat.perf/1.0`` run document in, the same
+"""The Edge Assistant Bench performance aggregator: an ``edat.perf/1.0`` run document in, the same
 document with ``cells[]`` and ``verdicts[]`` out (spec 04 §3.9, §3.10).
 
 Runners never write cells or verdicts. The Mac runner and the iPhone importer both

@@ -1,4 +1,4 @@
-"""Statistics for EDAT performance cells (spec 04 §3.9, §6.4).
+"""Statistics for Edge Assistant Bench performance cells (spec 04 §3.9, §6.4).
 
 Percentiles are **nearest-rank**, the definition ``scripts/release_performance.py``
 uses (``rank = max(1, ceil(p × n / 100))``, 1-based, on the sorted sample). The

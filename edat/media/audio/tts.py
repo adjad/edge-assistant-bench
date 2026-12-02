@@ -326,7 +326,7 @@ def get_engine(name: str, **kw) -> SpeechEngine:
     if name in ("piper", PiperEngine.id):
         return PiperEngine(**kw)
     known = ", ".join(c.engine for c in CANDIDATES if not c.approved)
-    raise LookupError(f"speech engine {name!r} is not approved for tinyagent-bench "
+    raise LookupError(f"speech engine {name!r} is not approved for Edge Assistant Bench "
                       f"(approved: stub, kokoro, piper; not approved: {known})")
 
 

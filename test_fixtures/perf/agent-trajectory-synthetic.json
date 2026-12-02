@@ -4,7 +4,7 @@
  "generator_seed": 41,
  "prefix_tokens": 800,
  "generator": "synthetic-test-v0",
- "note": "Synthetic test fixture for EDAT perf-pack tests. Invented text; not benchmark data.",
+ "note": "Synthetic test fixture for Edge Assistant Bench perf-pack tests. Invented text; not benchmark data.",
  "task": "Before my 2pm, find what Lena asked for in her email, set a reminder for it, check tomorrow's weather in Porto and draft her a reply saying it's handled.",
  "decode_cap_tokens": 256,
  "prefix": {

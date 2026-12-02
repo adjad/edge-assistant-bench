@@ -1,4 +1,4 @@
-"""Single-rater blind-vote tool for tinyagent-bench (spec 03 s4.3, s5, s9.4, s13.1).
+"""Single-rater blind-vote tool for Edge Assistant Bench (spec 03 s4.3, s5, s9.4, s13.1).
 
 A local command-line tool plus importable functions. No server, no network.
 
@@ -572,7 +572,7 @@ def start_session(pairs: Sequence[Mapping] | str | Path, votes_path: str | Path,
     start = clock()
     shown = votes = 0
     stopped = "finished"
-    output_fn(f"tinyagent-bench blind vote, session {sid}. Keys: a = left better, b = right better, "
+    output_fn(f"Edge Assistant Bench blind vote, session {sid}. Keys: a = left better, b = right better, "
               "g = both good, x = both bad, q = save and quit.")
     output_fn("Which answer would you rather get on your phone or in a small side panel? "
               "Judge how easy it is to read and how well it is written. "
@@ -1271,7 +1271,7 @@ def _default_path(name: str, given: str | None) -> Path:
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         prog="python -m edat.quality.votes",
-        description="Single-rater blind vote tool for tinyagent-bench (local files only, no network).")
+        description="Single-rater blind vote tool for Edge Assistant Bench (local files only, no network).")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     b = sub.add_parser("build", help="draw the vote set from an answers JSONL file")

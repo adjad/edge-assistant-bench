@@ -1,4 +1,4 @@
-# tinyagent-bench: output quality, text understanding and writing
+# Edge Assistant Bench: output quality, text understanding and writing
 
 Code for design spec 03 (`docs/benchmark/03-output-quality-spec.md`), English
 only, version 1. Everything here is deterministic and stdlib-only. Nothing
@@ -22,7 +22,7 @@ loads a model or calls a service except through the shared model adapter's
 | `writing_gen_draft.py`, `writing_gen_edit.py`, `writing_gen_style.py` | Brief generators: W1, W2, W6; W3, W4; W5, W7 | §9.1, §9.6 |
 | `writing_checks.py` | The Writing checks WD1–WD11 and the case score | §9.3 |
 | `grammar.py` | The offline grammar-signal wrapper (LanguageTool and Harper) and its rule-precision check | §9.3 |
-| `tokens.py` | Token definitions shared by every tinyagent-bench part | §6.1 |
+| `tokens.py` | Token definitions shared by every Edge Assistant Bench part | §6.1 |
 | `runner.py`, `records.py` | Runs an entry over a split through the model adapter; writes `edat.result/1.0` records | §1, §1.5 |
 | `headline.py` | Text understanding, Readability and Writing, Δ against both references, noise side columns | §13.2 |
 | `votes.py`, `stats.py` | The single-rater blind vote tool (general and writing blocks); Bradley–Terry with ties, style control, Wilson and bootstrap intervals, κ | §1.3, §4.3, §9.4 |

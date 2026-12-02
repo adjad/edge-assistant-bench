@@ -1,9 +1,9 @@
 > **Draft, 2026-11-18.** Design document; it will change. No benchmark results are published yet.
 
-# 08 · tinyagent-bench in-assistant evaluation: how well does a model run the assistant?
+# 08 · Edge Assistant Bench in-assistant evaluation: how well does a model run the assistant?
 
 Status: v3, 2026-11-18. Code: branch `claude/bench-product-eval` (package `scripts/productbench/`, runner `scripts/run_productbench.py`, tests `tests/test_productbench.py`, question files and model entries `test_fixtures/productbench/`). v1 was commit `9234633`; v2 (`1224199`) added model entries, two pinned references, the all-three-trials share, device and runtime per record, the 16 GB ranking rule, later-in-the-day questions and the cloud-reference mode (section 16). v3 (commit `683ed00`, this text) adds privacy leaks in what the assistant sends (17), standing preferences (18), the long session (19), the simulated-day driver (20), helper-model residency (21) and the public-base check (22), and runs on the three real profiles. v4 (branch `build/in-assistant-findings`) adds section 23: what the model found (the Brief item by item, what Harbor did by itself, the to-do list and the day questions) and puts both references through it first; section 15 is the run sheet for their first live run, with automatic stop conditions and resuming.
-Part of tinyagent-bench. In public text and result ids this part is the **in-assistant evaluation** (`edat-iae-…`); code identifiers and paths keep the `productbench` name. Harbor is the assistant under test. English only this round. Study tab: excluded, and the harness enforces that (section 9).
+Part of Edge Assistant Bench. In public text and result ids this part is the **in-assistant evaluation** (`edat-iae-…`); code identifiers and paths keep the `productbench` name. Harbor is the assistant under test. English only this round. Study tab: excluded, and the harness enforces that (section 9).
 
 Paths below are relative to the repository root. Line numbers were read on `stage-0.1.7` (01f8651).
 
@@ -313,7 +313,7 @@ Each of these only reads. If any fails, the run does not start.
 3. **Per-model settings** in `~/.omlx/model_settings.json`, for both ids: `max_context_window` 16384 (section 10, 4d); Gemma's recommended sampling, temperature 1.0, top_p 0.95, top_k 64; `enable_thinking` true. Harbor's model-only Ask sends no temperature, so these settings are the sampling the run uses; each record stores what was sent in `captured.usage.sampling_sent`. **Thinking** is as the assistant ships it (entry `thinking: harbor`): Harbor turns it off for the calls it marks no-thinking and on after a tool result.
 4. **Disk.** A run folder for one model, profile and trial is a few MB to a few tens of MB; 10 GB free is ample.
 5. **Repository.** A clean checkout at a named commit that includes the profiles' answer keys and this harness; the run records the commit (`meta.json` `git_sha`).
-6. **Private results folder** outside the repository, for example `~/tinyagent-bench-results/in-assistant`. Nothing from the run is written into the repository, and nothing is published.
+6. **Private results folder** outside the repository, for example `~/edge-assistant-bench-results/in-assistant`. Nothing from the run is written into the repository, and nothing is published.
 7. **Host quiet.** No Swift build, `harbor-build`, replay suite, Simulation QA, toolbench or other benchmark running. Ports 8775 and 8766 free. Mac on power.
 8. **Weights hashes**, for the results store (results-record.md §2.1): `python -m scripts.productbench.engine_prep weights <model folder>` for each folder. This reads about 5.5 GB per model and only reads.
 9. **Every profile syncs**, before any model is touched: `run_productbench.py --model Gemma-Wisp --profile student --profile tech --profile mixed --preflight-only`. For each profile it first checks that no calendar row ends before it starts, then starts the isolated backend once with the stand-in engine (no oMLX) and requires every sandbox source to sync. A live run does the same check by itself before it lists the engine's models, and refuses to start if any profile fails (`--no-sync-preflight` skips it; the result is stored in `meta.json` as `sync_preflight`). It takes about 5 s per profile. This check was added after the first live run stopped on the tech profile: a timed deadline with no end was sent with an end before its start, and Harbor's calendar sync refused it (422). The full stand-in runs before that run had covered only the student profile.
@@ -330,7 +330,7 @@ Each of these only reads. If any fails, the run does not start.
 
 ### 15.3 Commands, in order
 
-From the repository root, with `OUT=~/tinyagent-bench-results/in-assistant`. To keep the printed lines, add `2>&1 | tee -a $OUT/run.log` to each run command. If the host keeps heavy jobs apart with a lock directory, take it around each step (`mkdir <lock> || exit` before it; `rmdir <lock>` after it, only if this step created it). One model is resident at a time; all of one model's runs finish before the other model is loaded.
+From the repository root, with `OUT=~/edge-assistant-bench-results/in-assistant`. To keep the printed lines, add `2>&1 | tee -a $OUT/run.log` to each run command. If the host keeps heavy jobs apart with a lock directory, take it around each step (`mkdir <lock> || exit` before it; `rmdir <lock>` after it, only if this step created it). One model is resident at a time; all of one model's runs finish before the other model is loaded.
 
 ```bash
 .venv/bin/python -m scripts.productbench.engine_prep status
@@ -470,7 +470,7 @@ Provider-side prompt caching would lower this; it is not counted. The first smok
 3. Full set per entry with a limit set from the smoke (for example 1.5 × 9 × the smoke's cost):
 
 ```bash
-.venv/bin/python scripts/run_productbench.py --model cloud/gemini-4-carbon --profile test_fixtures/bench_profiles/student/profile.json --profile test_fixtures/bench_profiles/tech/profile.json --profile test_fixtures/bench_profiles/mixed/profile.json --trials 3 --cloud-ok --max-spend-usd 20 --reference-run ~/tinyagent-bench-results/in-assistant/<Gemma-Wisp run> --reference-run ~/tinyagent-bench-results/in-assistant/<base Gemma run> --out ~/tinyagent-bench-results/in-assistant
+.venv/bin/python scripts/run_productbench.py --model cloud/gemini-4-carbon --profile test_fixtures/bench_profiles/student/profile.json --profile test_fixtures/bench_profiles/tech/profile.json --profile test_fixtures/bench_profiles/mixed/profile.json --trials 3 --cloud-ok --max-spend-usd 20 --reference-run ~/edge-assistant-bench-results/in-assistant/<Gemma-Wisp run> --reference-run ~/edge-assistant-bench-results/in-assistant/<base Gemma run> --out ~/edge-assistant-bench-results/in-assistant
 ```
 
 4. These runs do not load anything in oMLX and can run while no local model is benchmarked; they still use ports 8775/8766, so never at the same time as a local run.

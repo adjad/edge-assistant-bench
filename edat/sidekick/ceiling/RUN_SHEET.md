@@ -147,7 +147,7 @@ entry's `progress.json` also records the window the engine had.
 
 ## 1. Read-only checks before the run
 
-With `OUT=~/tinyagent-bench-results/coding-ceiling` (a private folder outside the repository),
+With `OUT=~/edge-assistant-bench-results/coding-ceiling` (a private folder outside the repository),
 `EDAT_PRIVATE_DIR=<the private folder>` (it holds the held-out sidekick seed) and
 `LOCK=/private/tmp/claude-501/wisp-heavy.lock`:
 

@@ -1,6 +1,6 @@
 """Roll per-case records up into per-surface scores and one score per entry and profile. Pure.
 
-tinyagent-bench in-assistant evaluation. Records are the JSON lines run_productbench.py
+Edge Assistant Bench in-assistant evaluation. Records are the JSON lines run_productbench.py
 writes: one per entry, profile, surface, case and trial. For each (entry, profile):
 
   ask     mean case score x100, by family; readability (0-100) kept apart
@@ -58,7 +58,7 @@ def _refuse_mixed(versions: list[str], where: str) -> None:
                            "records first: python -m scripts.productbench.rescore <run dir> --out <new dir>")
 WEIGHTS = {"ask": 0.5, "brief": 0.25, "day": 0.25}
 SURFACES = ("ask", "brief", "day")
-TITLE = "tinyagent-bench in-assistant evaluation"
+TITLE = "Edge Assistant Bench in-assistant evaluation"
 
 
 def _mean(xs):

@@ -1,4 +1,4 @@
-"""The runner's side of the EDAT admin helper socket (spec 04 §11.1).
+"""The runner's side of the Edge Assistant Bench admin helper socket (spec 04 §11.1).
 
 ``AdminClient`` talks to the helper over its Unix socket, one JSON line per request.
 ``NullAdminClient`` is used when no helper is running: every verb raises ``AdminUnavailable``,

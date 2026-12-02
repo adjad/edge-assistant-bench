@@ -1,4 +1,4 @@
-# tinyagent-bench Writing family: the contract
+# Edge Assistant Bench Writing family: the contract
 
 Spec: `docs/benchmark/03-output-quality-spec.md` section 9. English only, version 1.
 The case shape is in the docstring of `writing.py`; this file fixes the rules the

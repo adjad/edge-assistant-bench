@@ -1,4 +1,4 @@
-"""Command line for tinyagent-bench's output-quality tests.
+"""Command line for Edge Assistant Bench's output-quality tests.
 
     python -m edat.quality run --model Gemma-Wisp --role baseline --base-url http://127.0.0.1:<port> [--thinking]
     python -m edat.quality run --cloud anthropic/claude-haiku-5.5 --provider <pinned provider> --seedless
@@ -42,7 +42,7 @@ def _device(a) -> dict:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="python -m edat.quality", description="tinyagent-bench output quality and text understanding")
+    ap = argparse.ArgumentParser(prog="python -m edat.quality", description="Edge Assistant Bench output quality and text understanding")
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="run one entry over a split")
     r.add_argument("--model")

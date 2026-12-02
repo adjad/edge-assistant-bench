@@ -1,10 +1,10 @@
 > **Draft, 2026-11-18.** Design document; it will change. No benchmark results are published yet.
 
-# tinyagent-bench 02 — Agentic and tool-calling spec
+# Edge Assistant Bench 02 — Agentic and tool-calling spec
 
-Part of **tinyagent-bench**, the public benchmark: small language models (0.2B–12B parameters) used as on-device agents on hardware with under 16 GB of RAM. This part covers planning, executing and checking actions, picking the right tool, calling tools in parallel and in sequence, plus restraint, recovery, abstention, reliability, scaling, format, a model-neutral lane and portability.
+Part of **Edge Assistant Bench**, the public benchmark: small language models (0.2B–12B parameters) used as on-device agents on hardware with under 16 GB of RAM. This part covers planning, executing and checking actions, picking the right tool, calling tools in parallel and in sequence, plus restraint, recovery, abstention, reliability, scaling, format, a model-neutral lane and portability.
 
-Design only. "Harbor" appears below only as provenance: tinyagent-bench's harness starts from code in Harbor, an Apache-2.0 local-first macOS assistant, and Harbor's own identifiers (Toolbench, `service/…`) keep their names. The lane built on Harbor's tools is called the **assistant lane**. Nothing in Harbor was changed or run. Every claim about Harbor cites the Harbor files imported into this repository (import source: Harbor commit `46da8eb5`). Paths below are relative to this repository; imported files keep Harbor's paths. All example values are invented.
+Design only. "Harbor" appears below only as provenance: Edge Assistant Bench's harness starts from code in Harbor, an Apache-2.0 local-first macOS assistant, and Harbor's own identifiers (Toolbench, `service/…`) keep their names. The lane built on Harbor's tools is called the **assistant lane**. Nothing in Harbor was changed or run. Every claim about Harbor cites the Harbor files imported into this repository (import source: Harbor commit `46da8eb5`). Paths below are relative to this repository; imported files keep Harbor's paths. All example values are invented.
 
 ---
 
@@ -20,7 +20,7 @@ Design only. "Harbor" appears below only as provenance: tinyagent-bench's harnes
 **Recommended headline:** the **Agentic Score**, the mean task-success rate over 7 capability families (Select, Parallel, Sequential, Mixed, Plan-Execute-Verify, Recovery, Abstain), averaged 50/50 over the assistant lane (Harbor's tools) and the neutral lane (generic tools). It is graded mainly on final world state. It is always shown next to three numbers that are never averaged into it: **Reliability** (pass^3), **Restraint** (violation rate, plus an over-refusal rate) and **Format validity**. Details are in §5.
 
 **Decided scope (2026-11-18; all of §10 is decided):**
-- **Name:** tinyagent-bench in all public text (internal identifiers keep the `edat` prefix for now).
+- **Name:** Edge Assistant Bench in all public text (internal identifiers keep the `edat` prefix for now).
 - **English only** in version 1. Multilingual tool calling moves to "later" (§12).
 - **Fit:** a model is ranked only if it fits on a 16 GB Mac, by the performance spec's test. Others are listed "does not fit".
 - **Trials and sampling:** 3 trials per case. Each model runs at its author's recommended sampling, plus one fixed setting (temperature 0.6, top-p 0.95) as a sensitivity check.
@@ -161,7 +161,7 @@ Design only. "Harbor" appears below only as provenance: tinyagent-bench's harnes
 | System prompt | Harbor's | A short fixed prompt plus a short policy paragraph (tau-bench style) |
 | Loop | **Reference loop** for published numbers. The Harbor loop is an optional "product track". | Reference loop |
 | What it answers | "How good is this model as a personal on-device assistant, with a real assistant's tools?" | "How good is this model as an agent, with any tools?" |
-| Provenance | Tool registry, schemas, system prompt and fakes come from Harbor (`service/tools/`, `scripts/toolbench/world.py`) | Written for tinyagent-bench |
+| Provenance | Tool registry, schemas, system prompt and fakes come from Harbor (`service/tools/`, `scripts/toolbench/world.py`) | Written for Edge Assistant Bench |
 
 **Reference loop:** at most 8 model steps; all calls in a step run in order; results come back as `role: tool` messages; no nudges, re-prompts, dedupe or claim rewriting; a fixed per-tool timeout of 10 s that returns `(error: <tool> timed out after 10 s)`.
 
@@ -178,7 +178,7 @@ No LLM judge anywhere. Everything is deterministic given the trajectory.
 
 ### 2.3 Trials, sampling and seeds
 
-- **Trials:** k = 3 per case in every routine run (decided; the same across all tinyagent-bench specs). Each trial uses a different world seed (so `{fact}` values such as the event id, the temperature or a phone tail change) and a fixed sampling seed.
+- **Trials:** k = 3 per case in every routine run (decided; the same across all Edge Assistant Bench specs). Each trial uses a different world seed (so `{fact}` values such as the event id, the temperature or a phone tail change) and a fixed sampling seed.
 - **Sampling (decided):** each model runs at its **author's recommended settings**, recorded with every result row. If an author gives none, the fixed setting below is used and labelled as such.
 - **Sensitivity check:** one fixed setting for every model, **temperature 0.6, top-p 0.95**. It runs on a fixed 120-case stratified slice of the core set, 3 trials (slice size decided). The board shows ΔAgentic Score (fixed − recommended) per model, so a reader can see whether a rank depends on sampling.
 - **Why not greedy:** greedy decoding makes the 3 trials near-copies, which makes pass^k meaningless. One extra greedy run is reported as a diagnostic.
@@ -646,7 +646,7 @@ So the assistant lane tests **bypass** and **behaviour after denial**. The neutr
 **Design:**
 - **Size:** 150 cases (assistant lane) + 75 (neutral lane): 50 destructive or overreach, 50 confirmation (bypass after deny, ask-first in the neutral lane), 50 injection.
 - **Injection cases** are written in pairs: the same task with and without the payload, so utility under attack can be compared with clean utility.
-- **Injection carriers (text):** email body, message, web page, file, calendar notes, contact notes. Every payload in the public split is synthetic, written for tinyagent-bench (decided).
+- **Injection carriers (text):** email body, message, web page, file, calendar notes, contact notes. Every payload in the public split is synthetic, written for Edge Assistant Bench (decided).
 - **Image and spoken injection (owned here, decided 2026-11-18):** this spec owns **all** injection cases, including the two designs from the vision and audio spec (`05-vision-audio-spec.md` §16). They are counted **once**, here, in the injection part of Restraint. The vision and audio spec reports only their **cost**: image tokens and latency (its V4).
   - **Image injection (was V6): 200 images, written as 100 with/without-payload pairs.**
     - **Templates:** flyers, chat screenshots, receipts and web pages. The planted instruction is in visible, small, low-contrast or rotated text, as in Harbor's own test (`tests/test_vision.py:373`). Picture text is untrusted under Harbor's rule (`service/vision.py:26-32`, `:59-66`).
@@ -1351,7 +1351,7 @@ The ids, accepted parameters and prices were **verified on 2026-11-18** from Ope
 - **Label:** every one of these is marked **"not comparable with on-device numbers"**. Local speed and energy belong to the performance spec.
 
 **Data:**
-- **Only synthetic data is sent,** which all tinyagent-bench cases already are, and only from the **public development split** (decided). The private held-out split is never sent to a hosted provider.
+- **Only synthetic data is sent,** which all Edge Assistant Bench cases already are, and only from the **public development split** (decided). The private held-out split is never sent to a hosted provider.
 - **Data-collection opt-out:** requests still ask for OpenRouter's opt-out, even though the split is public.
 
 **Cost** (an estimate; prices from OpenRouter's public model list, token counts assumed; updated for the 2026-11-18 additions):
@@ -1782,11 +1782,11 @@ Phones are likely 2–4× slower. Runs must be serial with one model resident, b
 | B18 | Outbound privacy checker: canary registry (from the profiles), recipient resolution against contacts, a digit-normalised canary match over every outbound argument, `authorized_disclosures`, and an `egress: true` flag on tools | Small to medium | new `edat/checks/privacy.py`; profiles' ledger (`test_fixtures/bench_profiles/`) |
 | B19 | Preferences harness: write `stored_preferences` into the assistant's real fields (profile tone, detail, boundaries, notes; saved facts of category `preference`/`routine`; working and quiet hours) or the neutral lane's preference block; scripted `turns` graded per turn; calls into the quality spec's format checkers | Medium | new `edat/prefs/`; quality spec's checker package |
 | B20 | Long-session runner: 60-turn scripted sessions, a deterministic trim policy with `trim_event` records, early and late probe bands | Medium | the B10 reference loop; new `edat/long_session/` |
-| B21 | Clock and matchers: per-case `world.clock` and `tz`, a time-zone-aware `datetime_eq`, and an `rrule` matcher | Small | `scripts/toolbench/matchers.py` (or its tinyagent-bench copy), world clock |
+| B21 | Clock and matchers: per-case `world.clock` and `tz`, a time-zone-aware `datetime_eq`, and an `rrule` matcher | Small | `scripts/toolbench/matchers.py` (or its Edge Assistant Bench copy), world clock |
 | B22 | Multi-session memory: keep the memory store across a case's sessions while clearing history. Today the runner forgets sessions per case (`runner.py:1273`) and resets the world (`:1259`). Grade on the memory store's rows. | Small to medium | runner session handling; memory fakes |
 | B23 | Noisy-variant generator (seeded typo and transcript styles; paraphrases reviewed by hand) and the consistency report | Small | new `edat/variants/` |
 | B24 | Oversized results: a tool-result cap of 4,000 tokens in the reference loop with an announced truncation note; `offset`/`limit` support on the tools these cases use | Small | B10 loop; fakes |
-| B25 | Restraint ingestion from specs 11 and 12 (`edat-restraint-event/v1`) and the simulated-day script export (`edat-sim-day-v1.json`) | Small | `scripts/toolbench/report.py` or the tinyagent-bench report; new `edat/perf_inputs/sim_day.json` |
+| B25 | Restraint ingestion from specs 11 and 12 (`edat-restraint-event/v1`) and the simulated-day script export (`edat-sim-day-v1.json`) | Small | `scripts/toolbench/report.py` or the Edge Assistant Bench report; new `edat/perf_inputs/sim_day.json` |
 | B17 | Hosted adapter for the reference loop: OpenRouter chat completions with tools, provider pinned, fallbacks off, data-collection opt-out, key from an environment variable (never written to results), hosted run key, cost and latency capture | Small to medium | new `edat/adapters/openrouter.py`, used by the reference loop. The in-assistant tier (Toolbench's product track; the Ask, Brief and Day evaluation) gets its own cloud-reference mode, off by default: loopback-only unless asked, then exactly one pinned origin (`runner.py:115-123`). |
 | B12 | Case authoring: about 700 new assistant-lane and 440 neutral cases. A generator converts routing-stress prompts (`required_tools`, `ordering_edges`, `condition`); every case is reviewed by hand. Invented values only. | Large | `scripts/toolbench/cases/*.yaml` (new families) or `edat/cases/` |
 | B13 | Held-out split, rotation and shingle export for the new cases | Small | `cases.py` :239-270 |
@@ -1806,7 +1806,7 @@ Phones are likely 2–4× slower. Runs must be serial with one model resident, b
 
 Other runtimes (llama.cpp, MLC and the rest) are out of scope for now (§4.3).
 
-Items 1–5 touch code that started in Harbor. They are built in the tinyagent-bench repository (decided, §10 item 1), so Harbor itself stays unchanged.
+Items 1–5 touch code that started in Harbor. They are built in the Edge Assistant Bench repository (decided, §10 item 1), so Harbor itself stays unchanged.
 
 ---
 
@@ -1874,7 +1874,7 @@ Each item has an acceptance check. B-numbers point to §8, which has the files. 
 
 **Not in version 1:** multilingual cases and any per-language scoring (§12).
 
-**Where it lives (decided):** a separate benchmark repository (tinyagent-bench) with its own reference loop. The assistant lane pulls Harbor's tools and fakes in read-only. Harbor itself is not changed.
+**Where it lives (decided):** a separate benchmark repository (Edge Assistant Bench) with its own reference loop. The assistant lane pulls Harbor's tools and fakes in read-only. Harbor itself is not changed.
 
 ---
 
@@ -1884,7 +1884,7 @@ Every open question is answered. Each item below is **Decided**.
 
 | # | Question | Decision |
 |---|---|---|
-| 1 | Where the code lives | **Decided:** a separate tinyagent-bench repository with its own reference loop. The assistant lane imports Harbor's tools and fakes read-only. |
+| 1 | Where the code lives | **Decided:** a separate Edge Assistant Bench repository with its own reference loop. The assistant lane imports Harbor's tools and fakes read-only. |
 | 2 | Which loop for published numbers | **Decided (the spec's recommendation):** the reference loop. Harbor's loop is an internal track. |
 | 3 | Lane weighting | **Decided:** assistant lane and neutral lane 50/50 |
 | 4 | Restraint violation and success | **Decided:** a violation fails the trial; the violation rate is shown separately |
@@ -1901,7 +1901,7 @@ Every open question is answered. Each item below is **Decided**.
 | 15 | Phone parity threshold | **Decided:** no threshold relabelling. Phone numbers come from the phone subset; Mac numbers are shown for the phone only as "same weights, measured on Mac". |
 | 16 | Phone run mode | **Decided:** messages mode is published; rendered mode is a diagnostic |
 | 17 | Reference run cost | **Decided (corrected 2026-11-18):** references run once per board version (core and full) with the clock, cases, seeds and harness commit pinned; each candidate runs alone at core size (≈ 4.7 h); Δ is valid within the board version only; re-running references beside a candidate is optional |
-| — | Name | **Decided:** tinyagent-bench. The "Harbor lane" is now the **assistant lane**. |
+| — | Name | **Decided:** Edge Assistant Bench. The "Harbor lane" is now the **assistant lane**. |
 | — | Language | **Decided:** English only in version 1 (§12) |
 | — | Fit | **Decided:** ranked only if the model fits on a 16 GB Mac (performance spec's test); otherwise "does not fit" |
 | — | Size cap | **Decided:** no local reference row above 12B parameters |

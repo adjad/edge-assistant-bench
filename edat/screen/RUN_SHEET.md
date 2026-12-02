@@ -72,7 +72,7 @@ smoke run.
 From the repository root (current `origin/main`), with:
 
 ```bash
-OUT=~/tinyagent-bench-results/screen-control
+OUT=~/edge-assistant-bench-results/screen-control
 ```
 
 ```bash

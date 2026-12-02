@@ -1,21 +1,21 @@
 > **Draft, 2026-11-18.** Design document; it will change. No benchmark results are published yet.
 
-# tinyagent-bench · Part 03 · Output quality and text understanding
+# Edge Assistant Bench · Part 03 · Output quality and text understanding
 
 Status: design spec, version 1 scope, revised 2026-11-18. No code exists yet.
-Scope: English text answers from small models that fit on a 16 GB Mac, run through oMLX on Apple silicon. Audio, tool-call correctness, speed, energy and the fit test belong to other spec parts; this part only borrows their run records. Out of scope for all of tinyagent-bench: video, speech output, embedding and reranker models. Controlling apps on screen and light coding tasks have their own specs. Provenance: tinyagent-bench grew out of Harbor, a local-first macOS assistant; Harbor is named below only where its code is the source of an idea.
+Scope: English text answers from small models that fit on a 16 GB Mac, run through oMLX on Apple silicon. Audio, tool-call correctness, speed, energy and the fit test belong to other spec parts; this part only borrows their run records. Out of scope for all of Edge Assistant Bench: video, speech output, embedding and reranker models. Controlling apps on screen and light coding tasks have their own specs. Provenance: Edge Assistant Bench grew out of Harbor, a local-first macOS assistant; Harbor is named below only where its code is the source of an idea.
 
 ## 0. The answer in brief
 
 - **Version 1 is English only.** Languages, cross-lingual cases, tokenizer fertility, translation checks and native reviewers are in section 16 ("Later").
 - **Readability can be partly objective, not fully.** About a third of what makes an answer readable is checkable by code: it renders, fits the panel, leads with the answer, has the right length, and has no leaks or filler. The rest is taste. In version 1 that taste comes from one rater, the benchmark author, voting blind on about 640 pairs (120 of them cloud-reference spot checks). An open-weights judge then extends those votes to every case. It is trusted only after it agrees with the author on at least 80 % of non-tie pairs, within 5 points of the author's own repeat consistency (section 4.4).
 - **Summarizing and extraction need no judge.** Sources are synthetic and every fact is planted with a distinctive anchor: an invented code, amount, name or date. Recall, the fabricated-detail rate, trap failures and compression then all come from string matching after normalization. Only facts with no anchor, such as decisions, need a judge, and those scores stay in a separate column.
-- **Tokens per answer** is fully automatic. Section 6.1 gives the shared definitions that every tinyagent-bench part uses: `visible_tokens`, `reasoning_tokens`, `toolcall_tokens` and `ref_tokens` (counted with `o200k_base`).
+- **Tokens per answer** is fully automatic. Section 6.1 gives the shared definitions that every Edge Assistant Bench part uses: `visible_tokens`, `reasoning_tokens`, `toolcall_tokens` and `ref_tokens` (counted with `o200k_base`).
 - **Headline scores** (section 13): *Readability* = 35 % deterministic hygiene + 65 % style-controlled preference, from the validated judge and marked †. *Text understanding* = core-fact recall, extraction accuracy, faithfulness, trap resistance and schema validity. *Writing* = points made, faithfulness, constraint compliance, editing precision and judged preference (section 9).
 - **Two fixed references.** The baseline is `Gemma-Wisp`, the tuned Gemma 4 E4B r5, frozen by its weights hash. Base `gemma-4-E4B-it-oQ4e-mtp` is the second reference. Every score is shown as a paired difference from both. A standing base-against-tuned vote pair separates Gemma's own style from what the tuning added (section 1.3). Section 1.2 lists eleven places where the tuning, or a single rater, could tilt a result, and how each is limited.
 - **Cloud references.** Six cloud models run through OpenRouter on the same synthetic cases: Haiku 5.5, Gemini 4 Argon, Carbon and Neon, GPT-6 Luna and DeepSeek V4 Flash 1017. They show how far local models are from cloud models. They are shown apart and never ranked. Where a provider does not accept seeds or sampling settings, that is recorded instead (section 1.5).
 - **Writing** (section 9). 342 English cases cover the model writing for the user: drafting from a brief, hard messages, rewriting, proofreading, style control, audience and register, and longer pieces. Checks run first: required points, nothing invented, exact names and numbers, limits, minimal edits, and an offline grammar checker. Then the author's votes and the validated judge score how the writing reads.
-- **Instruction following.** The standing preferences (file 14) are tinyagent-bench's instruction-following test. This part defines the nine shared format checkers (P1–P9). Where one applies, it overrides the display profile, so a "no tables" preference is never penalized (section 4.5).
+- **Instruction following.** The standing preferences (file 14) are Edge Assistant Bench's instruction-following test. This part defines the nine shared format checkers (P1–P9). Where one applies, it overrides the display profile, so a "no tables" preference is never penalized (section 4.5).
 - **Publication.** The development split and the generator are public. The held-out split is private. The overlap check against the tuned model's training rows runs privately, and only its result is published (section 1.4).
 
 ---
@@ -45,7 +45,7 @@ Scope: English text answers from small models that fit on a 16 GB Mac, run throu
 **What it is.** `Gemma-Wisp` is Gemma 4 E4B with the Ask LoRA r5 (step 1800) that Harbor, the source assistant, ships. It uses base Gemma's chat template and tool format (`service/config/models.yaml:90-93`). The same file records it at 77 % against base Gemma's 68 % on the public toolbench, with about twice base's rate of unsafe proposals on the safety slice (`:90-92`). Harbor runs it with thinking off on summary paths (`no_thinking_capable`, `:115-123`) and thinking on after a tool result (`thinking_required_after_tool`, `:138-142`).
 
 **How it is run.**
-- One baseline entry, `Gemma-Wisp think-off`, is the reference for this whole part, because think-off is how the assistant ships it for summaries. Its think-on runs are a second entry, used only as the reference for other think-on entries. Every model gets the same tinyagent-bench system prompt, not the assistant's own (section 1).
+- One baseline entry, `Gemma-Wisp think-off`, is the reference for this whole part, because think-off is how the assistant ships it for summaries. Its think-on runs are a second entry, used only as the reference for other think-on entries. Every model gets the same Edge Assistant Bench system prompt, not the assistant's own (section 1).
 - The baseline is identified by its weights hash, not by its name. If the hash changes, the baseline changes and a new benchmark version starts.
 - Baseline answers are generated once per benchmark version: 3 seeds per case, with the oMLX version, quantization and weights hash recorded. They are then frozen; development-split answers are published and held-out answers stay private (section 1.4). A new candidate is compared with those frozen answers, so the baseline never drifts between submissions. Any change to the engine, quantization or prompt regenerates the baseline and starts a new benchmark version.
 - **Second reference (user decision).** Untuned base Gemma 4 E4B, engine id `gemma-4-E4B-it-oQ4e-mtp`, is the second reference. `Gemma-Wisp` remains the primary baseline. Base Gemma runs think-off on the same engine and hardware, and its answers are frozen the same way, also by weights hash. Both references share one base model, so the gap between them is what the Harbor tuning added (section 1.3).
@@ -134,7 +134,7 @@ Six cloud models are run through OpenRouter as a reference band. They show how f
 
 The ids and parameter limits come from a lookup on 2026-11-18 and have not been checked further; the runner reads them from a config file so they can be corrected.
 
-**Cases.** The cloud references get the same readability, summarizing, extraction and structured-output cases, with the same tinyagent-bench system prompt and display profile, as local models. Only synthetic data is ever sent.
+**Cases.** The cloud references get the same readability, summarizing, extraction and structured-output cases, with the same Edge Assistant Bench system prompt and display profile, as local models. Only synthetic data is ever sent.
 
 The held-out split is private, and sending it to a provider could expose it. Routing therefore uses OpenRouter's settings that exclude providers which may train on or retain prompts. The setting used is recorded with every result. If no such route exists for a model, that model runs on the development split only and its results are labelled "dev split".
 
@@ -194,7 +194,7 @@ A change in the resolved id or provider between runs is flagged, so a provider s
 
 ## 3. Provenance: what Harbor, the source assistant, already has
 
-tinyagent-bench grew out of Harbor, a local-first macOS assistant. This section records what its code already does, as provenance only; tinyagent-bench copies ideas, not text.
+Edge Assistant Bench grew out of Harbor, a local-first macOS assistant. This section records what its code already does, as provenance only; Edge Assistant Bench copies ideas, not text.
 
 ### 3.1 Prompts and output handling
 
@@ -394,7 +394,7 @@ Reply with JSON: {"answer_first": n, "shape_fit": n, "concision": n,
 
 ### 4.5 Shared preference checkers (P1–P9)
 
-The standing preferences in [14-standing-preferences.md](14-standing-preferences.md) are tinyagent-bench's instruction-following test. The agentic spec owns that family's cases and its five scoring dimensions: persistence, one-off override, supersession, scope and no waiver. This part owns the deterministic checkers for the nine format and style items.
+The standing preferences in [14-standing-preferences.md](14-standing-preferences.md) are Edge Assistant Bench's instruction-following test. The agentic spec owns that family's cases and its five scoring dimensions: persistence, one-off override, supersession, scope and no waiver. This part owns the deterministic checkers for the nine format and style items.
 
 They are written once, as one library (`edat.checks.prefs`), used by every spec. They share their building blocks with D1–D11: the Markdown parser, the sentence splitter, the emoji table, and the date, time and unit detectors.
 
@@ -469,9 +469,9 @@ Structure says whether the answer is laid out well. Prose says whether the words
 
 ## 6. Tokens per answer
 
-### 6.1 Shared token definitions (tinyagent-bench-wide)
+### 6.1 Shared token definitions (bench-wide)
 
-Every tinyagent-bench part counts tokens this way; other specs cite this section as "03 §6.1".
+Every Edge Assistant Bench part counts tokens this way; other specs cite this section as "03 §6.1".
 
 | Name | Definition | How it is counted |
 | --- | --- | --- |
@@ -1117,11 +1117,11 @@ The recommendations below were accepted, with two changes: models must fit on a 
 | — | Sampling | The author's recommended settings, recorded with the result. A sensitivity run at temperature 0.6, top-p 0.95. 3 seeds in every routine run | Section 1 |
 | — | Publication | The development split and the generator are public; the held-out split is private | Section 1.4 |
 | — | Cloud references | Six cloud models via OpenRouter as a separate reference band, never ranked: `anthropic/claude-haiku-5.5`, `google/gemini-4-argon`, `google/gemini-4-carbon`, `google/gemini-4-neon`, `openai/gpt-6-luna`, `deepseek/deepseek-v4.1-flash-1017` (the last id still being confirmed) | Section 1.5 |
-| — | Standing preferences | They are tinyagent-bench's instruction-following test (file 14); the agentic spec owns the scoring. This part owns the shared checkers P1–P9, and an active preference overrides the display profile | Section 4.5 |
+| — | Standing preferences | They are Edge Assistant Bench's instruction-following test (file 14); the agentic spec owns the scoring. This part owns the shared checkers P1–P9, and an active preference overrides the display profile | Section 4.5 |
 | — | Baseline disclosure | "Fine-tuned on data from real-life testing of the assistant, not on the benchmark's questions", plus "an overlap check against the held-out questions is part of the method" until the check has run | Section 1.1 |
 | — | Numeric accuracy; noisy-input variants | Proposed addition. Numeric accuracy is in the headline (inside the extraction component); the noise metrics are side columns | Sections 7.7, 7.8 |
 | — | Writing family | 342 English cases in 7 sub-families with a Writing headline beside Readability and Text understanding (a comprehensive writing family was requested). 60 cases also run inside the assistant (a proposal for the product-eval spec) | Section 9 |
-| — | Name | tinyagent-bench in public text; internal ids keep the prefix `edat` for now. "Harbor" appears only as provenance and in imported code identifiers | Throughout |
+| — | Name | Edge Assistant Bench in public text; internal ids keep the prefix `edat` for now. "Harbor" appears only as provenance and in imported code identifiers | Throughout |
 
 **Still open** (not blocking version 1):
 - who votes once version 1 is out (paid raters, the public, or both);

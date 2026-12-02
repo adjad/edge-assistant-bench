@@ -1,4 +1,4 @@
-# tinyagent-bench media tier 3 ("full"): the full design, spec 05 §3-§12. Not scheduled;
+# Edge Assistant Bench media tier 3 ("full"): the full design, spec 05 §3-§12. Not scheduled;
 # run only on the user's word. "all" means every item of the set or generator.
 tier: full
 seed: 20261119

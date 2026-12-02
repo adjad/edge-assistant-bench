@@ -1,4 +1,4 @@
-"""Run a model over tinyagent-bench's quality cases and write one record per answer.
+"""Run a model over Edge Assistant Bench's quality cases and write one record per answer.
 
 The model is reached only through the shared model adapter's interface
 (docs/benchmark/model-adapter.md, `edat/models/`):

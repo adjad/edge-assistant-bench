@@ -379,7 +379,7 @@ final class AppModel {
     }
 
     /// Writes the run's export (record, footprint log, phone results, sha256 manifest) and
-    /// returns the zip for the share sheet. Exports also stay in Files → On My iPhone → tinyagent-bench → Exports.
+    /// returns the zip for the share sheet. Exports also stay in Files → On My iPhone → Edge Assistant Bench → Exports.
     func exportFile(_ id: String) throws -> URL {
         try RunExporter.export(runID: id, store: store, to: Self.exportsRoot)
     }

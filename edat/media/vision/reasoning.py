@@ -805,7 +805,7 @@ def generate(skill: str, out: Path, *, split: str, count: int | None = None, sta
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="tinyagent-bench V7 image reasoning items")
+    ap = argparse.ArgumentParser(description="Edge Assistant Bench V7 image reasoning items")
     sub = ap.add_subparsers(dest="cmd", required=True)
     g = sub.add_parser("generate")
     g.add_argument("--skill", action="append", choices=sorted(SKILL_COUNTS))

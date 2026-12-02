@@ -6,12 +6,12 @@ public enum EDAT {
     public static let perfSchema = "edat.perf/1.0"
     /// The benchmark's name as readers see it (app name, export files). Schema ids keep their
     /// `edat` prefix until the benchmark repository renames them.
-    public static let benchmarkName = "tinyagent-bench"
+    public static let benchmarkName = "Edge Assistant Bench"
     public static let runnerName = "iphone-mlx-swift"
     public static let runnerVersion = "0.1.0"
     public static let clockName = "mach_continuous_time"
     /// The export folder the Files app shows under On My iPhone.
-    public static let exportFolderName = "tinyagent-bench"
+    public static let exportFolderName = "edge-assistant-bench"
     /// The MLX buffer-cache limit every run uses and records (spec 04 §2.1).
     public static let mlxCacheLimitBytes: UInt64 = 256 << 20
     /// A kill counts as `oom_killed` when the last logged available memory was below this (spec 04 §2.8).

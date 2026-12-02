@@ -1,6 +1,6 @@
 # Captured-lane cases, development split (spec 15 §3.1). Public.
 #
-# Every query below is invented for tinyagent-bench and asks about stable,
+# Every query below is invented for Edge Assistant Bench and asks about stable,
 # public facts. These queries are what the one-time capture sends to
 # Firecrawl (`python -m edat.web.capture run ...`); nothing else is sent.
 # The pages that come back are other people's content: they are stored in

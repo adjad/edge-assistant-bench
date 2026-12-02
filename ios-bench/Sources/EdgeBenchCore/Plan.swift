@@ -249,7 +249,7 @@ extension TestPlan {
                  steps: [PlanStep(.primary, .loadWarm(reps: 2)), PlanStep(.primary, .levels([512, 2_048], reps: 3)),
                          PlanStep(.primary, .phoneItems(trials: 1, mode: "messages", limit: 6))]),
         TestPlan(id: "load-cold", title: "Cold load (after a reboot)",
-                 summary: "Reboot the phone, wait 5 minutes, open tinyagent-bench and run this first. Run it three times (three reboots).",
+                 summary: "Reboot the phone, wait 5 minutes, open Edge Assistant Bench and run this first. Run it three times (three reboots).",
                  estimatedMinutes: 2,
                  steps: [PlanStep(.primary, .loadCold)]),
         TestPlan(id: "load-warm", title: "Warm loads",

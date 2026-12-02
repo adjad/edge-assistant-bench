@@ -11,7 +11,7 @@
  ],
  "lang": "en",
  "generator_seed": 7,
- "note": "Synthetic test fixture for EDAT perf tests: a SHORT invented day (one hour) in the edat-sim-day-v1 shape. Not benchmark data.",
+ "note": "Synthetic test fixture for Edge Assistant Bench perf tests: a SHORT invented day (one hour) in the edat-sim-day-v1 shape. Not benchmark data.",
  "compressed": {
   "idle_scale": 0.2,
   "wall_hours_estimate": 0.2,

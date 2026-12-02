@@ -1,4 +1,4 @@
-"""Build, store and check tinyagent-bench's quality splits (spec 03 s1.4, s7, s8).
+"""Build, store and check Edge Assistant Bench's quality splits (spec 03 s1.4, s7, s8).
 
 - The development split (25 % of each case family) is generated from public
   seeds and committed under test_fixtures/quality/dev/.

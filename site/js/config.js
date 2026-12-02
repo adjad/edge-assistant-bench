@@ -5,7 +5,7 @@
   "use strict";
   const EDAT = (window.EDAT = window.EDAT || {});
   EDAT.config = {
-    name: "tinyagent-bench",
+    name: "Edge Assistant Bench",
     /* A plain description shown beside the name on wide screens. */
     longName: "Small language models as on-device agents",
     tagline: "A benchmark for small language models used as agents on your own device.",
@@ -13,7 +13,7 @@
     dataRoot: "data/",
     /* Shown on the methodology page, where the harness comes from. */
     harnessOrigin: "Harbor",
-    repository: "https://github.com/adjad/tinyagent-bench",
+    repository: "https://github.com/adjad/edge-assistant-bench",
     /* First device a visitor sees when the URL names none. */
     defaultDeviceClass: "mac-ref",
     /* Display facts the export does not carry yet (`device.name`, `device.fit_label`).

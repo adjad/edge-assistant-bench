@@ -1,6 +1,6 @@
 > **Draft, 2026-11-18.** Design document; it will change. No benchmark results are published yet.
 
-# tinyagent-bench 05 — Vision and audio spec
+# Edge Assistant Bench 05 — Vision and audio spec
 
 "Harbor" below is provenance: the assistant whose code and model this benchmark grew from.
 
@@ -969,7 +969,7 @@ Engineer-days are rough single-person estimates.
 | --- | --- | --- |
 | D1 | Languages | **English only for now.** The FLEURS language set, code-switching and translated commands move to §15. Version 1 cases, scores and build order are English only |
 | D2 | Version 1 scope | **Video cancelled** (not deferred). **No speech output for now.** Public human-speech sets for accuracy; synthetic speech for spoken commands; no paid recording of speakers. **Redistributable datasets only** (no bring-your-own sets), each downloaded only after the maintainer's approval. **No judge model** in vision or audio. **No reference row above 12 B** |
-| D3 | Name | The benchmark is **tinyagent-bench** in public text; internal identifiers keep the `edat` prefix for now. "Harbor" stays only as provenance and in imported code identifiers |
+| D3 | Name | The benchmark is **Edge Assistant Bench** in public text; internal identifiers keep the `edat` prefix for now. "Harbor" stays only as provenance and in imported code identifiers |
 | D4 | Fit | Only model variants that fit a **16 GB Mac** (performance spec §5.4) are ranked. M8 (§9.4) says per model whether removing vision or audio changes that verdict |
 | D5 | References | `Gemma-Wisp` (tuned, primary) and base `gemma-4-E4B-it-oQ4e-mtp` (second) are both candidates in vision and audio |
 | D6 | Spoken-command headline | **Two-pass** (transcribe, then act), the setup the assistant uses today. Native one-call is reported beside it where the runtime accepts audio and tools together |

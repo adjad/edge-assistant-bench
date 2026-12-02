@@ -1,9 +1,9 @@
 > **Draft, 2026-11-18.** Design document; it will change. No benchmark results are published yet.
 
-# 09 · tinyagent-bench user profiles: schema and ledger
+# 09 · Edge Assistant Bench user profiles: schema and ledger
 
 Status: **v1, stable for consumers.** Branch: `claude/bench-profiles`.
-Part of **tinyagent-bench**. The data is shaped for the Harbor assistant. Consumers: `scripts/productbench/` (the in-product evaluation), and a profiles viewer that is kept outside this repository.
+Part of **Edge Assistant Bench**. The data is shaped for the Harbor assistant. Consumers: `scripts/productbench/` (the in-product evaluation), and a profiles viewer that is kept outside this repository.
 
 Everything described here is **synthetic test data**. Every person, organisation, product, address, domain (`.example`, `.test`) and phone number (`555-01xx`) is invented.
 

@@ -2,7 +2,7 @@
  "schema": "edat-long-session-v1",
  "lang": "en",
  "window_tokens": 1024,
- "note": "Synthetic test fixture (PROVISIONAL format) for EDAT perf tests; invented text, small window.",
+ "note": "Synthetic test fixture (PROVISIONAL format) for Edge Assistant Bench perf tests; invented text, small window.",
  "system": "You are a careful on-device assistant. Use the tools when a request needs the user's messages. Answer briefly.",
  "tools": [
   {

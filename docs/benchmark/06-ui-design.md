@@ -4,7 +4,7 @@
 
 Status: design only, first draft, 2026-11-18.
 Mock-up: `site/index.html` (multi-file, the source). A one-file bundle can be built from `site/`; the bundle and its build script are not published.
-Every number in the mock-up is **sample data** made by a seeded generator in `site/data.js`. Model names are invented ("Model D 4B", "Baseline 4B (tuned)"). The two devices and their runtimes are the planned first ones: MacBook Pro 24 GB with oMLX, and iPhone Air 12 GB with MLX Swift. No results exist for them yet, and the page says so. The site is named **tinyagent-bench**. Revision 3 (§13) supersedes earlier sections where they disagree.
+Every number in the mock-up is **sample data** made by a seeded generator in `site/data.js`. Model names are invented ("Model D 4B", "Baseline 4B (tuned)"). The two devices and their runtimes are the planned first ones: MacBook Pro 24 GB with oMLX, and iPhone Air 12 GB with MLX Swift. No results exist for them yet, and the page says so. The site is named **Edge Assistant Bench**. Revision 3 (§13) supersedes earlier sections where they disagree.
 
 Revision 2 (same day) folds in three further decisions; see section 12.
 
@@ -209,7 +209,7 @@ To view locally, serve the folder and open the page: `python3 -m http.server 873
 
 ## 11. Open questions
 
-1. **The name.** Settled in revision 3: tinyagent-bench. Harbor is named only on the methodology page, as where the harness comes from.
+1. **The name.** Settled in revision 3: Edge Assistant Bench. Harbor is named only on the methodology page, as where the harness comes from.
 2. **The headline metric.** The verdict ranks by the agent score alone and shows unsafe calls beside it. Should a model with many unsafe calls be barred from the verdict, for example above 10 of 120 or above the device median?
 3. **The default device on first visit.** The mock-up defaults to Laptop 16 GB. Options: a phone class, the visitor's own device guessed from the browser, or a forced first-run picker.
 4. **The fit rule.** Peak memory at 2k context under a measured budget. Should the rule use a longer context, such as 8k, because agent prompts with tool schemas are long?
@@ -290,7 +290,7 @@ It is scored on three surfaces: **Ask** (questions about the day), **Brief** (su
 These decisions were made on 2026-11-18. Where this section disagrees with §1–12, this section wins.
 
 ### 13.1 Name
-- The site is **tinyagent-bench**: the page title, wordmark, document titles ("… | tinyagent-bench"), footer and page `<title>`.
+- The site is **Edge Assistant Bench**: the page title, wordmark, document titles ("… | Edge Assistant Bench"), footer and page `<title>`.
 - "Harbor" appears once, on the methodology page under "Where the harness comes from".
 - The in-assistant tier keeps the name "In the assistant". The two agentic lanes are the **assistant lane** and the **neutral lane**.
 
