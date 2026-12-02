@@ -1,6 +1,7 @@
 # Repository structure
 
-The layout of tinyagent-bench.
+The layout of the benchmark (Edge Assistant Bench: agents for edge devices, tested on assistant tasks).
+What the benchmark scores is in [SCOPE.md](SCOPE.md); this page says where things live.
 
 Where each kind of thing lives, and where the pieces still being built will go.
 The rule that shapes the layout: **files imported from Harbor keep their Harbor
@@ -15,8 +16,18 @@ written only for this benchmark goes in the benchmark's own folders.
 | `README.md`, `IMPORT.md`, `NOTICE`, `LICENSE` | Overview, import provenance, attribution, licence | Benchmark (LICENSE from Harbor) |
 | `import/` | Machine-readable import definition and resolved file list | Benchmark |
 | `tools/` | The benchmark's own maintenance tools (`import_harbor.py`, `ci_test_files.py`) | Benchmark |
+| `docs/SCOPE.md` | The compact core: parts, sizes, passes, the capability formula, fairness | Benchmark |
 | `docs/STRUCTURE.md` | This file | Benchmark |
-| `docs/benchmark/` | Design documents, all drafts (numbered `NN-name.md`) | Benchmark |
+| `docs/benchmark/` | Design documents (numbered `NN-name.md`), indexed core or extended in its [README](benchmark/README.md) | Benchmark |
+| `edat/suite/` | The compact core as data (`manifest.yaml`), its plan, commands, capability score and correlation check | Benchmark |
+| `edat/cases/`, `edat/loop.py` | Agentic cases, the reference loop, the run tool (`agentic_run.py`, plans `smoke`, `smoke-long`, `routine`, `compact`) | Benchmark |
+| `edat/quality/` | Output quality, summarizing and reading (`compact.py` is the compact set), writing | Benchmark |
+| `edat/media/` | Vision and audio items, tiers and runner functions | Benchmark |
+| `edat/perf/` | Speed, memory and energy runner | Benchmark |
+| `edat/results/`, `edat/runtime/` | Results store; the shared run guard | Benchmark |
+| `edat/screen/`, `edat/sidekick/`, `edat/web/` | Extended tiers: screen control, sidekick coding, web retrieval | Benchmark |
+| `scripts/run_productbench.py`, `scripts/productbench/` | In-assistant evaluation (Ask, Brief, Day) | Benchmark |
+| `test_fixtures/bench_profiles/` | The three synthetic profiles | Benchmark |
 | `site/` | Website mock-up with sample data | Benchmark |
 | `service/` | Harbor's backend: agent loop, tools, router, config, oMLX client | Harbor |
 | `sandbox/` | Simulated world for an isolated Harbor backend | Harbor |
@@ -32,24 +43,12 @@ written only for this benchmark goes in the benchmark's own folders.
 
 | Piece | Location | Notes |
 | --- | --- | --- |
-| Harness fairness fixes (Toolbench) | `scripts/run_toolbench.py`, `scripts/toolbench/`, `tests/test_toolbench*.py` | Edits in place. Branch `claude/bench-harness-fairness`. Review: [07-harness-review](benchmark/07-harness-review.md). |
-| Three synthetic user profiles | `test_fixtures/bench_profiles/{student,tech,mixed}/`, loader and adapters in `scripts/bench_profiles/` | Branch `claude/bench-profiles`. Schema: [09-profile-schema](benchmark/09-profile-schema.md). |
-| In-assistant ("product") evaluation | `scripts/productbench/`, `test_fixtures/productbench/` | Branch `claude/bench-product-eval`. Runs Harbor's backend against `sandbox/` with a profile loaded. Design: `docs/benchmark/08-product-eval-design.md` (coming). |
-| iPhone runner | `ios-bench/` (new top-level Swift package and test app) | Branch `claude/bench-iphone-runner`. Reuses `ios/Packages/HarborLing/`. Design: `docs/benchmark/10-iphone-runner-design.md` (coming). |
-| Performance runner (fixed context sizes, memory, energy) | `edat/perf/`, with fixtures in `test_fixtures/perf/` | Builds on `scripts/bench_ondevice_perf.py` rather than replacing it. Design: [04-perf-energy-memory-spec](benchmark/04-perf-energy-memory-spec.md). |
-| Model-neutral agentic harness pieces | `edat/` (for example `edat/loop.py`, `edat/cases/`, `edat/phone/`) | Names as proposed in [02-agentic-spec](benchmark/02-agentic-spec.md). Harbor-specific behaviour stays in `scripts/toolbench/`. |
-| Output-quality tests | `edat/quality/`, cases in `test_fixtures/quality/` | Design: [03-output-quality-spec](benchmark/03-output-quality-spec.md). |
-| Vision and audio tests | `edat/media/`, synthetic items in `test_fixtures/media/` | Design: [05-vision-audio-spec](benchmark/05-vision-audio-spec.md). Rendered items only; no personal media. |
-| Results store: code | `edat/results/` | Writes one record per run for every tier, computes the statistics and exports what the website reads. |
-| Results store: published results | `data/results/` | Reviewed, versioned result files, one folder per benchmark version and device. Nothing real is published yet. Local run output stays in the git-ignored `/results/` and `test_results/` at the repository root. |
-| Website data | `site/data/` | Exported from `data/results/` by `edat/results/`. Today it holds only labelled sample data. |
-| Website | `site/` | Today a mock-up. The real site renders from `site/data/`. Design: [06-ui-design](benchmark/06-ui-design.md). |
-| Hosted reference (unranked, quality tests only) | `edat/hosted/`, reusing `service/inference/providers.py`, `remote_policy.py` and `service/config/endpoints.py` | Synthetic data only. Credentials come from the Keychain at run time and never enter the repository ([REMOTE_INFERENCE](REMOTE_INFERENCE.md)). |
-| Model adapters | `edat/models/` | One adapter per runtime or provider, so the harness talks to every model the same way. |
-| Sidekick tasks (light coding and terminal) | `edat/sidekick/`, cases in `test_fixtures/sidekick/` | Planned. Design: [12-sidekick-coding-spec](benchmark/12-sidekick-coding-spec.md). |
-| On-screen app control | `edat/screen/`, cases in `test_fixtures/screen/` | Planned. Design: [11-screen-control-spec](benchmark/11-screen-control-spec.md). |
-| Standing preferences, long sessions | Cases in `test_fixtures/` next to the harness that runs them; new harness code in `edat/` | [14-standing-preferences](benchmark/14-standing-preferences.md); long sessions in [02-agentic-spec](benchmark/02-agentic-spec.md) §3.15. |
-| Tests for new benchmark code | `tests/test_edat_*.py` for `edat/`, next to the imported tests | Keeps one `pytest.ini`. |
+| Reading cases on what a tool returned | `test_fixtures/agentic/` and a runner path in `edat/cases/` | Not built. Spec in [SCOPE.md](SCOPE.md), "Not built yet". |
+| A command that runs the vision runner on an engine | `edat/media/runner.py` | `run_vision` exists; the command does not. |
+| Converters from tier records to the part-scores file | `edat/suite/` | `edat/quality/compact.py` covers summarizing and reading documents and files. |
+| Published results and website data | `data/results/`, `site/data/` | Nothing real is published. Local run output stays in the git-ignored `/results/` and `test_results/`. |
+| Hosted reference (unranked) | `edat/hosted/`, reusing `service/inference/providers.py` | Extended. Credentials come from the Keychain at run time ([REMOTE_INFERENCE](REMOTE_INFERENCE.md)). |
+| Tests for new benchmark code | `tests/test_edat_*.py`, next to the imported tests | `tools/ci_test_files.py` finds them once they are tracked. |
 
 Rules for new work:
 
@@ -108,12 +107,12 @@ Recorded during the import on 2026-11-18. Each has the choice taken for now.
    reusing `service/inference/endpoints.py`. No such file exists in Harbor; the
    endpoint code is `service/config/endpoints.py`, which is imported. *Taken:*
    that file.
-11. **Naming.** The benchmark is tinyagent-bench, matching the repository. Its
-   own code still uses the internal prefix `edat` (the `edat/` package,
-   `tests/test_edat_*.py`, schema ids such as `edat.result/1.0`, `EDAT_*`
-   environment variables, the schema `$id` URLs). *Taken:* one mechanical rename
-   pass to `tinyagent_bench` once the open build branches have merged, so it
-   doesn't conflict with them. Imported Harbor code keeps Harbor's identifiers
+11. **Naming.** The benchmark is being renamed Edge Assistant Bench (decided
+   2026-12-01). Its code keeps the identifier `edat`, short for "edge-device
+   assistant tasks" (the `edat/` package, `tests/test_edat_*.py`, schema ids
+   such as `edat.result/1.0`, `EDAT_*` environment variables). *Taken:* the old
+   name in prose is replaced in a separate pass; the package is not renamed.
+   Imported Harbor code keeps Harbor's identifiers
    (`HARBOR_*`, `Toolbench`, `ios/Packages/HarborLing/`) for good.
 
 ## Bringing in the in-progress branches
