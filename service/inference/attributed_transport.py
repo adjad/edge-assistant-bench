@@ -63,6 +63,11 @@ TRANSIENT_INSPECTION_REASONS = frozenset({
 # raised.  The pool's tasks are leaf calls that never wait on the pool, so a full
 # pool only delays callers and cannot deadlock them.
 _INSPECTION_WORKERS = 8
+# The most entries a runtime tree may hold before it is refused as unqualified.
+# A bound on the inspection, not a trust rule: every entry under it is still
+# checked. oMLX 0.8.4 and later hold about 51,000 entries, so the former 50,000
+# refused a genuine, correctly signed desktop install (as Harbor itself fixed).
+RUNTIME_TREE_ENTRY_LIMIT = 200_000
 _worker = threading.local()
 
 
@@ -412,14 +417,14 @@ class DesktopOmlx:
                 # One os.scandir pass.  The rules are those of the former
                 # `[root, *sorted(root.rglob('*'))]` loop: every entry (dotfiles too)
                 # is lstat'ed, qualified and recorded; a symlinked directory is an
-                # entry but is never descended; the 50,000 limit is checked before each
+                # entry but is never descended; RUNTIME_TREE_ENTRY_LIMIT is checked before each
                 # entry with the root counted; a directory that cannot be listed is
                 # skipped, as rglob skipped it.  The inventory is compared as a dict,
                 # so enumeration order cannot change the verdict.
                 found = {}
 
                 def record(path, info):
-                    if len(found) >= 50000:
+                    if len(found) >= RUNTIME_TREE_ENTRY_LIMIT:
                         raise AuthRefused('desktop_runtime_unqualified')
                     target = None
                     if stat.S_ISLNK(info.st_mode):
