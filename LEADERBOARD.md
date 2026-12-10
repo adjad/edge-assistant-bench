@@ -1,4 +1,4 @@
-# Leaderboard: on-device models under 9B
+# Leaderboard: on-device models under 9B (screening, 1 trial)
 
 Models under 9 billion parameters that fit a 16 GB Mac, ranked by the Edge Assistant Bench
 capability score (0 to 100, six parts). [How it is scored](docs/SCOPE.md).

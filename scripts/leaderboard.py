@@ -114,7 +114,7 @@ def render(runs: Path, today: str) -> str:
     head = ["#", "Model", "Params", "Weights", "Score", "Text only"] + [t for _, t in PARTS] + \
            ["First token", "Per task", "Peak memory", "Trials", "Results"]
     table = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
-    out = ["# Leaderboard: on-device models under 9B", "",
+    out = ["# Leaderboard: on-device models under 9B (screening, 1 trial)", "",
            "Models under 9 billion parameters that fit a 16 GB Mac, ranked by the Edge Assistant Bench",
            "capability score (0 to 100, six parts). [How it is scored](docs/SCOPE.md).", "",
            f"Updated {today}. Measured on a MacBook Pro (M5 Pro, 24 GB) through oMLX. "
