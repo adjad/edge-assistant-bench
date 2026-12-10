@@ -6,8 +6,8 @@ Edge Assistant Bench tests small language models (about 0.2B to 12B parameters) 
 assistant agents on Apple-silicon laptops, offline, with the model deciding what to do. The code
 package is `edat`, short for "edge-device assistant tasks".
 
-> **No results are published yet.** This repository holds the harness, its offline tests, the design
-> documents and a website mock-up. Every number in the mock-up is sample data.
+> **[Leaderboard: the best on-device models under 9B parameters](LEADERBOARD.md).** One-trial screening
+> results, filled in as models are run. Every number in the website mock-up is still sample data.
 
 ## The compact core
 

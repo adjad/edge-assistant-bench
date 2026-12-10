@@ -8,7 +8,7 @@ Models run one at a time in the order below, each through five steps (agentic co
 reading, quality compact set, images, in-assistant Brief and Day), then `collect` and `score`. Every step
 holds the shared heavy-job lock through the run guard, which loads the one model and unloads it again.
 Results go under $EDAT_PRIVATE_DIR/runs/<model>/screening/, and progress.md beside them is rewritten after
-every step.
+every step, as is LEADERBOARD.md (scripts/leaderboard.py).
 
 Resume: run the same command again. Finished steps are skipped; the agentic, tool-result and images steps
 continue from their last recorded case; an unfinished quality step or assistant profile starts over.
@@ -29,6 +29,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -36,15 +37,18 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from edat.runtime import run_guard as rg  # noqa: E402
+from scripts import leaderboard  # noqa: E402
 
 BOARD = "compact-core-3"
 URL = "http://127.0.0.1:8000"
 PROFILES = ("student", "tech", "mixed")
 MIN_FREE_GB = 4.0
+BOARD_FILE = ROOT / "LEADERBOARD.md"
 STEPS = ("agentic", "toolread", "quality", "images", "assistant")
 # Rough minutes per step, from the manifest's assumed paces; used only for the plan and the --until cut-off.
 EST_MIN = {"agentic": 40, "toolread": 15, "quality": 38, "images": 4, "assistant": 30}
-# The two references first, then by weight size. (engine id, takes images, GB of weights)
+# The two references, then every other model under 9B by weight size (the leaderboard's models), then the
+# larger ones. (engine id, takes images, GB of weights)
 LINEUP = (
     ("gemma-4-E4B-it-r5-step-01800-oQ4e-mtp", True, 5.2),
     ("gemma-4-E4B-it-oQ4e-mtp", True, 5.2),
@@ -52,11 +56,13 @@ LINEUP = (
     ("LFM3-Omni-2B-MLX-8bit", True, 2.7),
     ("Qwen3.5-4B-oQ4e-mtp", True, 3.1),
     ("Spark-X2.6-4B-MLX-6bit", False, 3.1),
+    ("Nanbeige4.3-3B-MLX-6bit", False, 3.2),
     ("gemma-4-E2B-it-oQ4e-mtp", True, 3.6),
     ("Ling-3.0-tiny-oQ4e", False, 4.3),
     ("gemma-4-E2B-it-oQ6e-mtp", True, 4.7),
     ("NVIDIA-Nemotron-3.5-Bolt-E4B-MLX-oQ4e-mtp", False, 5.2),   # its card lists text only
-    ("Qwen3.5-9B-oQ4e-mtp", True, 5.8),
+    ("gemma4_e4b_neon_unsloth_oQ4e-mtp", True, 5.2),
+    ("Qwen3.5-9B-oQ4e-mtp", True, 5.8),                          # 9.7B parameters: not on the leaderboard
     ("gemma-4-12B-it-oQ4e-mtp", True, 7.5),
     ("Ornith-1.5-9B-oQ8e-mtp", True, 10.0),
 )
@@ -147,6 +153,39 @@ def child(argv: list[str]) -> int:
         except subprocess.TimeoutExpired:
             p.kill()
         raise
+
+
+class PeakMemory:
+    """The engine process's largest footprint while a step runs, kept per model in memory.json."""
+
+    def __init__(self, model: str, every_s: float = 2.0):
+        self.path, self.every_s, self.peak = model_dir(model) / "memory.json", every_s, 0
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._watch, daemon=True)
+
+    def _watch(self) -> None:
+        try:
+            from edat.perf.memory import RusageProbe
+            out = subprocess.run(["lsof", "-nP", "-iTCP:8000", "-sTCP:LISTEN", "-t"], capture_output=True,
+                                 text=True, timeout=20).stdout.split()
+            probe = RusageProbe(int(out[0]))
+            while not self._stop.wait(self.every_s):
+                self.peak = max(self.peak, probe.read().footprint)
+        except Exception as exc:  # noqa: BLE001  (a missing number, never a failed step)
+            log(f"memory not sampled: {type(exc).__name__}: {exc}")
+
+    def __enter__(self):
+        self._thread.start()
+        return self
+
+    def __exit__(self, *exc):
+        self._stop.set()
+        self._thread.join(timeout=30)
+        old = json.loads(self.path.read_text()).get("peak_bytes", 0) if self.path.exists() else 0
+        if self.peak:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            self.path.write_text(json.dumps({"peak_bytes": max(old, self.peak)}))
+        return False
 
 
 # ------------------------------------------------------------------ the steps (True: finished)
@@ -342,6 +381,10 @@ def write_progress(models, note: str) -> None:
     except Exception as exc:  # noqa: BLE001  (the summary must never end a run)
         body = f"# Screening progress\n\n(table failed: {type(exc).__name__}: {exc})\n"
     (runs_root() / "progress.md").write_text(body + f"\nLast event: {note}\n")
+    try:
+        leaderboard.write(BOARD_FILE, runs_root())
+    except Exception as exc:  # noqa: BLE001
+        log(f"leaderboard not written: {type(exc).__name__}: {exc}")
 
 
 def plan(models) -> None:
@@ -412,7 +455,8 @@ def run_pass(models, deadline: float | None, lock: str) -> int:
                 log(f"START {model} {step}")
                 t0 = time.time()
                 try:
-                    ok = RUNNERS[step](model, ctx)
+                    with PeakMemory(model):
+                        ok = RUNNERS[step](model, ctx)
                 except Stop:
                     raise
                 except Exception as exc:  # noqa: BLE001  (recorded; the next step still runs)
