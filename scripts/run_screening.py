@@ -47,7 +47,7 @@ BOARD_FILE = ROOT / "LEADERBOARD.md"
 STEPS = ("agentic", "toolread", "quality", "images", "assistant")
 # Rough minutes per step, from the manifest's assumed paces; used only for the plan and the --until cut-off.
 EST_MIN = {"agentic": 40, "toolread": 15, "quality": 38, "images": 4, "assistant": 30}
-# The two references, then every other model under 9B by weight size (the leaderboard's models), then the
+# Every model under 9B parameters (the leaderboard's models) first, the two references leading; then the
 # larger ones. (engine id, takes images, GB of weights)
 LINEUP = (
     ("gemma-4-E4B-it-r5-step-01800-oQ4e-mtp", True, 5.2),
@@ -56,15 +56,15 @@ LINEUP = (
     ("LFM3-Omni-2B-MLX-8bit", True, 2.7),
     ("Qwen3.5-4B-oQ4e-mtp", True, 3.1),
     ("Spark-X2.6-4B-MLX-6bit", False, 3.1),
-    ("Nanbeige4.3-3B-MLX-6bit", False, 3.2),
     ("gemma-4-E2B-it-oQ4e-mtp", True, 3.6),
     ("Ling-3.0-tiny-oQ4e", False, 4.3),
     ("gemma-4-E2B-it-oQ6e-mtp", True, 4.7),
     ("NVIDIA-Nemotron-3.5-Bolt-E4B-MLX-oQ4e-mtp", False, 5.2),   # its card lists text only
+    ("Nanbeige4.3-3B-MLX-6bit", False, 3.2),
     ("gemma4_e4b_neon_unsloth_oQ4e-mtp", True, 5.2),
-    ("Qwen3.5-9B-oQ4e-mtp", True, 5.8),                          # 9.7B parameters: not on the leaderboard
-    ("gemma-4-12B-it-oQ4e-mtp", True, 7.5),
+    ("Qwen3.5-9B-oQ4e-mtp", True, 5.8),                          # 9B parameters and up: not on the board
     ("Ornith-1.5-9B-oQ8e-mtp", True, 10.0),
+    ("gemma-4-12B-it-oQ4e-mtp", True, 7.5),
 )
 
 
