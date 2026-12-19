@@ -1,0 +1,2 @@
+name: e2b_compare
+description: "Drives any loopback OpenAI-compatible server through Harbor's local-app path, to compare engines."
